@@ -1,0 +1,4 @@
+method,accuracy,f1
+TextCNN (ours),0.905,0.901
+BiLSTM,0.884,0.879
+BERT-base,0.931,0.929

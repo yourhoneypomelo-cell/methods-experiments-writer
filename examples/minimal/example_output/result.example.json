@@ -1,0 +1,1957 @@
+{
+  "example_notice": "EXAMPLE OUTPUT from the fictional input in ../input.",
+  "case_id": "example-001",
+  "status": "completed_with_open_questions",
+  "status_reason": "section written, every number in it traced or marked; open items need the author",
+  "main_result": {
+    "manuscript_file": "methods_experiments_section.md",
+    "language": "zh",
+    "text": "<!-- 初稿：由 mx_prepare.py 依据材料生成。请核对题面和审计结果，保留有效的来源及确认标记，完成后删除本行。 -->\n\n## 方法与实验\n\n### 1 方法流程\n\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\n\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\n\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\n\n### 2 实验设置\n\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\n- 随机种子: 42 [F009]\n- 重复次数：材料中未给出【待作者确认】[Q02]。\n\n### 3 参数\n\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\n\n| 名称 | 取值 | 来源 |\n| --- | --- | --- |\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\n\n### 4 数据集与划分\n- 样本数 (train): 9600 [F018]\n- 样本数 (val): 1200 [F019]\n- 样本数 (test): 1200 [F020]\n- 样本数 (total): 12000 [F057]\nChnSentiCorp [F010]。\n数据集版本：材料中未给出【待作者确认】[Q03]。\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\n### 5 对照实验与结果\n\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\n统计方式：材料中未给出【待作者确认】[Q04]。\n\n`materials/results.csv.txt`:\n\n| 方法 | accuracy | f1 |\n| --- | --- | --- |\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\n\n日志记录的指标（已报告条目）：\n\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\n\n### 6 可复现性与限制\n\n复现清单：\n\n- [x] 代码版本: 3f9c2ab [F017]\n- [x] 环境文件: `materials/requirements.txt` [F031]\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\n- [ ] 数据来源: 【待作者确认】[Q05]\n\n限制与失效场景：\n\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\n- 限制条件：材料中未给出【待作者确认】[Q06]。\n\n### 7 待作者确认事项\n\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- [Q03] 请确认数据集版本或下载日期。\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\n- [Q06] 请确认方法的已知失效场景与适用范围。\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- [Q11] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- [Q12] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- [Q13] 请给出统计分析、绘图与评测所用软件及其版本。\n- [Q14] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n\n"
+  },
+  "sources": {
+    "number_trace": [
+      {
+        "draft_line": 9,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F058",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 10,
+        "text": "128",
+        "status": "supported",
+        "fact": "F059",
+        "source": "materials/data_notes.md:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "8",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "1",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "1",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "2.1.0",
+        "status": "supported",
+        "fact": "F030",
+        "source": "materials/requirements.txt:1",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "1.26.4",
+        "status": "supported",
+        "fact": "F032",
+        "source": "materials/requirements.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "0.42.1",
+        "status": "supported",
+        "fact": "F033",
+        "source": "materials/requirements.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 20,
+        "text": "42",
+        "status": "supported",
+        "fact": "F009",
+        "source": "materials/config.yaml:11",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 25,
+        "text": "0.001",
+        "status": "supported",
+        "fact": "F005",
+        "source": "materials/config.yaml:7",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 25,
+        "text": "0.0005",
+        "status": "supported",
+        "fact": "F014",
+        "source": "materials/train.log.txt:1",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 32,
+        "text": "64",
+        "status": "supported",
+        "fact": "F006",
+        "source": "materials/config.yaml:8",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 33,
+        "text": "20",
+        "status": "supported",
+        "fact": "F007",
+        "source": "materials/config.yaml:9",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 34,
+        "text": "0.01",
+        "status": "supported",
+        "fact": "F008",
+        "source": "materials/config.yaml:10",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 35,
+        "text": "0.01",
+        "status": "supported",
+        "fact": "F029",
+        "source": "materials/train.py:12",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 36,
+        "text": "0.5",
+        "status": "supported",
+        "fact": "F003",
+        "source": "materials/config.yaml:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 37,
+        "text": "256",
+        "status": "supported",
+        "fact": "F002",
+        "source": "materials/config.yaml:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 40,
+        "text": "9600",
+        "status": "supported",
+        "fact": "F018",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 41,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F019",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 42,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F020",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 43,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F057",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "8",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "0.1",
+        "status": "supported",
+        "fact": "F011",
+        "source": "materials/config.yaml:14",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "0.1",
+        "status": "supported",
+        "fact": "F012",
+        "source": "materials/config.yaml:15",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F057",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "9600",
+        "status": "supported",
+        "fact": "F018",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F019",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F020",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 47,
+        "text": "128",
+        "status": "supported",
+        "fact": "F060",
+        "source": "materials/data_notes.md:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 58,
+        "text": "0.905",
+        "status": "supported",
+        "fact": "F041",
+        "source": "materials/results.csv.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 58,
+        "text": "0.901",
+        "status": "supported",
+        "fact": "F042",
+        "source": "materials/results.csv.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 59,
+        "text": "0.884",
+        "status": "supported",
+        "fact": "F047",
+        "source": "materials/results.csv.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 59,
+        "text": "0.879",
+        "status": "supported",
+        "fact": "F048",
+        "source": "materials/results.csv.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 60,
+        "text": "0.931",
+        "status": "supported",
+        "fact": "F054",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 60,
+        "text": "0.929",
+        "status": "supported",
+        "fact": "F055",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 61,
+        "text": "0.931",
+        "status": "supported",
+        "fact": "F054",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 61,
+        "text": "0.929",
+        "status": "supported",
+        "fact": "F055",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 65,
+        "text": "0.912",
+        "status": "supported",
+        "fact": "F021",
+        "source": "materials/train.log.txt:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 66,
+        "text": "0.241",
+        "status": "supported",
+        "fact": "F022",
+        "source": "materials/train.log.txt:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 67,
+        "text": "0.905",
+        "status": "supported",
+        "fact": "F023",
+        "source": "materials/train.log.txt:6",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 68,
+        "text": "0.901",
+        "status": "supported",
+        "fact": "F024",
+        "source": "materials/train.log.txt:6",
+        "draft_file": "draft.md"
+      }
+    ],
+    "facts_cited": [
+      {
+        "id": "F001",
+        "name": "model",
+        "value": "TextCNN",
+        "file": "materials/config.yaml",
+        "line": 2
+      },
+      {
+        "id": "F002",
+        "name": "hidden_size",
+        "value": "256",
+        "file": "materials/config.yaml",
+        "line": 3
+      },
+      {
+        "id": "F003",
+        "name": "dropout",
+        "value": "0.5",
+        "file": "materials/config.yaml",
+        "line": 4
+      },
+      {
+        "id": "F004",
+        "name": "optimizer",
+        "value": "AdamW",
+        "file": "materials/config.yaml",
+        "line": 6
+      },
+      {
+        "id": "F005",
+        "name": "learning_rate",
+        "value": "0.001",
+        "file": "materials/config.yaml",
+        "line": 7
+      },
+      {
+        "id": "F006",
+        "name": "batch_size",
+        "value": "64",
+        "file": "materials/config.yaml",
+        "line": 8
+      },
+      {
+        "id": "F007",
+        "name": "epochs",
+        "value": "20",
+        "file": "materials/config.yaml",
+        "line": 9
+      },
+      {
+        "id": "F008",
+        "name": "weight_decay",
+        "value": "0.01",
+        "file": "materials/config.yaml",
+        "line": 10
+      },
+      {
+        "id": "F009",
+        "name": "seed",
+        "value": "42",
+        "file": "materials/config.yaml",
+        "line": 11
+      },
+      {
+        "id": "F010",
+        "name": "dataset",
+        "value": "ChnSentiCorp",
+        "file": "materials/config.yaml",
+        "line": 13
+      },
+      {
+        "id": "F011",
+        "name": "val_split",
+        "value": "0.1",
+        "file": "materials/config.yaml",
+        "line": 14
+      },
+      {
+        "id": "F012",
+        "name": "test_split",
+        "value": "0.1",
+        "file": "materials/config.yaml",
+        "line": 15
+      },
+      {
+        "id": "F013",
+        "name": "command",
+        "value": "python train.py --config config.yaml --lr 0.0005",
+        "file": "materials/train.log.txt",
+        "line": 1
+      },
+      {
+        "id": "F014",
+        "name": "learning_rate",
+        "value": "0.0005",
+        "file": "materials/train.log.txt",
+        "line": 1
+      },
+      {
+        "id": "F015",
+        "name": "device",
+        "value": "NVIDIA A100-SXM4-40GB",
+        "file": "materials/train.log.txt",
+        "line": 2
+      },
+      {
+        "id": "F016",
+        "name": "gpu",
+        "value": "NVIDIA A100-SXM4",
+        "file": "materials/train.log.txt",
+        "line": 2
+      },
+      {
+        "id": "F017",
+        "name": "code_version",
+        "value": "3f9c2ab",
+        "file": "materials/train.log.txt",
+        "line": 3
+      },
+      {
+        "id": "F018",
+        "name": "num_samples",
+        "value": "9600",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F019",
+        "name": "num_samples",
+        "value": "1200",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F020",
+        "name": "num_samples",
+        "value": "1200",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F021",
+        "name": "val_acc",
+        "value": "0.912",
+        "file": "materials/train.log.txt",
+        "line": 5
+      },
+      {
+        "id": "F022",
+        "name": "val_loss",
+        "value": "0.241",
+        "file": "materials/train.log.txt",
+        "line": 5
+      },
+      {
+        "id": "F023",
+        "name": "test_acc",
+        "value": "0.905",
+        "file": "materials/train.log.txt",
+        "line": 6
+      },
+      {
+        "id": "F024",
+        "name": "test_f1",
+        "value": "0.901",
+        "file": "materials/train.log.txt",
+        "line": 6
+      },
+      {
+        "id": "F028",
+        "name": "optimizer",
+        "value": "AdamW",
+        "file": "materials/train.py",
+        "line": 12
+      },
+      {
+        "id": "F029",
+        "name": "weight_decay",
+        "value": "0.01",
+        "file": "materials/train.py",
+        "line": 12
+      },
+      {
+        "id": "F030",
+        "name": "torch_version",
+        "value": "2.1.0",
+        "file": "materials/requirements.txt",
+        "line": 1
+      },
+      {
+        "id": "F031",
+        "name": "environment_file",
+        "value": "materials/requirements.txt",
+        "file": "materials/requirements.txt",
+        "line": 1
+      },
+      {
+        "id": "F032",
+        "name": "numpy_version",
+        "value": "1.26.4",
+        "file": "materials/requirements.txt",
+        "line": 2
+      },
+      {
+        "id": "F033",
+        "name": "package_version",
+        "value": "0.42.1",
+        "file": "materials/requirements.txt",
+        "line": 3
+      },
+      {
+        "id": "F040",
+        "name": "result_row_label",
+        "value": "TextCNN (ours)",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F041",
+        "name": "result:accuracy",
+        "value": "0.905",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F042",
+        "name": "result:f1",
+        "value": "0.901",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F046",
+        "name": "result_row_label",
+        "value": "BiLSTM",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F047",
+        "name": "result:accuracy",
+        "value": "0.884",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F048",
+        "name": "result:f1",
+        "value": "0.879",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F052",
+        "name": "baseline",
+        "value": "BERT-base",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F053",
+        "name": "result_row_label",
+        "value": "BERT-base",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F054",
+        "name": "result:accuracy",
+        "value": "0.931",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F055",
+        "name": "result:f1",
+        "value": "0.929",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F057",
+        "name": "num_samples",
+        "value": "12000",
+        "file": "materials/data_notes.md",
+        "line": 3
+      },
+      {
+        "id": "F058",
+        "name": "procedure_step",
+        "value": "数据集：ChnSentiCorp 情感二分类，共 12000 条评论。",
+        "file": "materials/data_notes.md",
+        "line": 3
+      },
+      {
+        "id": "F059",
+        "name": "procedure_step",
+        "value": "预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128。",
+        "file": "materials/data_notes.md",
+        "line": 4
+      },
+      {
+        "id": "F060",
+        "name": "preprocessing",
+        "value": "- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128。",
+        "file": "materials/data_notes.md",
+        "line": 4
+      },
+      {
+        "id": "F061",
+        "name": "split_ratio",
+        "value": "8:1:1",
+        "file": "materials/data_notes.md",
+        "line": 5
+      },
+      {
+        "id": "F062",
+        "name": "procedure_step",
+        "value": "划分：按 8:1:1 随机划分训练/验证/测试集。",
+        "file": "materials/data_notes.md",
+        "line": 5
+      },
+      {
+        "id": "F063",
+        "name": "baseline",
+        "value": "BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      },
+      {
+        "id": "F065",
+        "name": "procedure_step",
+        "value": "基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      },
+      {
+        "id": "F066",
+        "name": "budget_parity",
+        "value": "- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      }
+    ]
+  },
+  "uncertainty": {
+    "level": "high",
+    "conflicts": [
+      {
+        "id": "C01",
+        "name": "learning_rate",
+        "values": [
+          "0.001",
+          "0.0005"
+        ],
+        "locations": [
+          "materials/config.yaml:7",
+          "materials/train.py:8",
+          "materials/train.log.txt:1"
+        ]
+      }
+    ],
+    "missing_items": [
+      "setup.repeats",
+      "data.dataset_version",
+      "controls.statistics",
+      "repro.data_access",
+      "repro.limitations",
+      "controls.tuning_budget",
+      "controls.ablation_list",
+      "setup.per_run_variance",
+      "setup.compute_budget",
+      "setup.instrument",
+      "data.exclusion",
+      "data.leakage",
+      "data.subset_use",
+      "controls.effect_size",
+      "controls.ablation",
+      "parameters.hyperparameter_search",
+      "parameters.normalization_basis",
+      "setup.analysis_software"
+    ],
+    "unreadable_materials": [],
+    "not_read_binary": [],
+    "notes": "Values come only from the listed materials. Anything marked for confirmation was not invented."
+  },
+  "change_log": "New section generated from the materials; no prior author text was modified.",
+  "author_confirmation": [
+    {
+      "id": "Q01",
+      "type": "conflict",
+      "ref": "C01",
+      "priority": "high",
+      "question": "参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？"
+    },
+    {
+      "id": "Q02",
+      "type": "missing",
+      "ref": "setup.repeats",
+      "priority": "high",
+      "question": "请确认每个设置重复运行的次数，以及报告的是单次还是均值。"
+    },
+    {
+      "id": "Q03",
+      "type": "missing",
+      "ref": "data.dataset_version",
+      "priority": "high",
+      "question": "请确认数据集版本或下载日期。"
+    },
+    {
+      "id": "Q04",
+      "type": "missing",
+      "ref": "controls.statistics",
+      "priority": "medium",
+      "question": "请确认统计方式（均值±标准差、重复次数、显著性检验）。"
+    },
+    {
+      "id": "Q05",
+      "type": "missing",
+      "ref": "repro.data_access",
+      "priority": "medium",
+      "question": "请提供数据获取方式（链接、DOI 或申请途径）。"
+    },
+    {
+      "id": "Q06",
+      "type": "missing",
+      "ref": "repro.limitations",
+      "priority": "medium",
+      "question": "请确认方法的已知失效场景与适用范围。"
+    },
+    {
+      "id": "Q07",
+      "type": "missing",
+      "ref": "controls.tuning_budget",
+      "priority": "medium",
+      "question": "请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。"
+    },
+    {
+      "id": "Q08",
+      "type": "missing",
+      "ref": "controls.ablation_list",
+      "priority": "medium",
+      "question": "请列出消融实验中去掉或替换的组件及对应结果。"
+    },
+    {
+      "id": "Q09",
+      "type": "missing",
+      "ref": "setup.per_run_variance",
+      "priority": "high",
+      "question": "请确认报告的是单次运行结果还是多次运行的均值与方差。"
+    },
+    {
+      "id": "Q10",
+      "type": "missing",
+      "ref": "setup.compute_budget",
+      "priority": "high",
+      "question": "请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。"
+    },
+    {
+      "id": "Q11",
+      "type": "missing",
+      "ref": "controls.ablation",
+      "priority": "medium",
+      "question": "请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。"
+    },
+    {
+      "id": "Q12",
+      "type": "missing",
+      "ref": "parameters.hyperparameter_search",
+      "priority": "high",
+      "question": "请给出超参数搜索空间、搜索次数与最终取值的选择方法。"
+    },
+    {
+      "id": "Q13",
+      "type": "missing",
+      "ref": "setup.analysis_software",
+      "priority": "high",
+      "question": "请给出统计分析、绘图与评测所用软件及其版本。"
+    },
+    {
+      "id": "Q14",
+      "type": "author-note",
+      "ref": "F067",
+      "priority": "medium",
+      "question": "材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。"
+    }
+  ],
+  "gaps": {
+    "missing_items": [
+      "setup.repeats",
+      "data.dataset_version",
+      "controls.statistics",
+      "repro.data_access",
+      "repro.limitations",
+      "controls.tuning_budget",
+      "controls.ablation_list",
+      "setup.per_run_variance",
+      "setup.compute_budget",
+      "setup.instrument",
+      "data.exclusion",
+      "data.leakage",
+      "data.subset_use",
+      "controls.effect_size",
+      "controls.ablation",
+      "parameters.hyperparameter_search",
+      "parameters.normalization_basis",
+      "setup.analysis_software"
+    ],
+    "conflicts": [
+      {
+        "id": "C01",
+        "name": "learning_rate",
+        "values": [
+          "0.001",
+          "0.0005"
+        ],
+        "locations": [
+          "materials/config.yaml:7",
+          "materials/train.py:8",
+          "materials/train.log.txt:1"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "coverage": {
+    "elements": [
+      {
+        "element": "steps",
+        "status": "complete",
+        "present": [
+          "entry_code",
+          "run_command"
+        ],
+        "missing": [],
+        "gap_questions": []
+      },
+      {
+        "element": "setup",
+        "status": "gaps",
+        "present": [
+          "hardware",
+          "random_seed",
+          "software_versions"
+        ],
+        "missing": [
+          "analysis_software",
+          "compute_budget",
+          "instrument",
+          "per_run_variance",
+          "repeats"
+        ],
+        "gap_questions": [
+          "Q02",
+          "Q09",
+          "Q10",
+          "Q13"
+        ]
+      },
+      {
+        "element": "parameters",
+        "status": "gaps",
+        "present": [
+          "batch_size",
+          "learning_rate",
+          "optimizer",
+          "training_length"
+        ],
+        "missing": [
+          "hyperparameter_search",
+          "normalization_basis"
+        ],
+        "gap_questions": [
+          "Q12"
+        ]
+      },
+      {
+        "element": "data",
+        "status": "gaps",
+        "present": [
+          "dataset_name",
+          "dataset_size",
+          "preprocessing",
+          "split"
+        ],
+        "missing": [
+          "dataset_version",
+          "exclusion",
+          "leakage",
+          "subset_use"
+        ],
+        "gap_questions": [
+          "Q03"
+        ]
+      },
+      {
+        "element": "controls",
+        "status": "gaps",
+        "present": [
+          "baseline",
+          "metric",
+          "same_budget"
+        ],
+        "missing": [
+          "ablation",
+          "ablation_list",
+          "effect_size",
+          "statistics",
+          "tuning_budget"
+        ],
+        "gap_questions": [
+          "Q04",
+          "Q07",
+          "Q08",
+          "Q11"
+        ]
+      },
+      {
+        "element": "repro",
+        "status": "gaps",
+        "present": [
+          "code_version",
+          "environment_file"
+        ],
+        "missing": [
+          "data_access",
+          "limitations"
+        ],
+        "gap_questions": [
+          "Q05",
+          "Q06"
+        ]
+      }
+    ],
+    "counts": {
+      "total": 37,
+      "present": 18,
+      "missing": 18
+    }
+  },
+  "verification": [
+    {
+      "check": "case_id_preserved",
+      "status": "pass",
+      "detail": "example-001"
+    },
+    {
+      "check": "every_number_traced",
+      "status": "pass",
+      "detail": "43/43 checked values have linked evidence, 0 marked for confirmation"
+    },
+    {
+      "check": "conflicts_shown_not_resolved",
+      "status": "pass",
+      "detail": "1 conflict(s), each with an author question"
+    },
+    {
+      "check": "gaps_have_questions",
+      "status": "fail",
+      "detail": "18 missing item(s), 14 question(s)"
+    },
+    {
+      "check": "artifacts_present_and_readable",
+      "status": "pass",
+      "detail": "6 artifact(s) with sha256"
+    },
+    {
+      "check": "status_honest",
+      "status": "pass",
+      "detail": "status=completed_with_open_questions; 18 missing item(s), 1 conflict(s)"
+    },
+    {
+      "check": "six_element_coverage",
+      "status": "pass",
+      "detail": "18/37 checklist items present"
+    },
+    {
+      "check": "contract_fields_present",
+      "status": "pass",
+      "detail": "case_id, section_markdown, parameter_table, source_map, author_questions, status, uncertainty"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "methods_experiments_section.md",
+      "type": "manuscript",
+      "editable": true,
+      "sha256": "30efb9441b61c79b99d6e471a966115b833e7f5572407cb09da219865eb119aa",
+      "bytes": 4868
+    },
+    {
+      "path": "parameter_and_checklist_tables.md",
+      "type": "tables",
+      "editable": true,
+      "sha256": "d9025b55fd1319d13ca6bb732d65da920bbaa0e13b6932dad0ed70b04265a58b",
+      "bytes": 7842
+    },
+    {
+      "path": "facts.json",
+      "type": "fact_store",
+      "editable": false,
+      "sha256": "f90a9ac756ebe92a2e8392b8b8aed06c2d86bad597fc6a60b24e66474332afc6",
+      "bytes": 22885
+    },
+    {
+      "path": "analysis.json",
+      "type": "analysis",
+      "editable": false,
+      "sha256": "4f9a0f550a51c74e0d2643b2096a0a16972a98eb0b6b0b1c47701a0a42023571",
+      "bytes": 18182
+    },
+    {
+      "path": "audit.json",
+      "type": "audit",
+      "editable": false,
+      "sha256": "099e39b3fcb472e6339911e21743ad364ef8d4f2e1eb67fc16a353cca0156e59",
+      "bytes": 10625
+    },
+    {
+      "path": "methods_experiments_section.html",
+      "type": "rendered_preview",
+      "editable": false,
+      "sha256": "feeb692a923f62c0fbf9ebffa9971a023ade414b3e5da0bebeafae5b9e2424da",
+      "bytes": 7765
+    },
+    {
+      "path": "methods_experiments_section.clean.md",
+      "type": "clean_copy",
+      "editable": true,
+      "sha256": "fb7767fd161cd0ac5ac6eb32121fc86f171f2d67c4543ea135a4671975548cc3",
+      "bytes": 10527
+    },
+    {
+      "path": "marker_legend.md",
+      "type": "marker_legend",
+      "editable": true,
+      "sha256": "a4d96fd362eb01f817ab068c5aa364ff72a1b0efb5adb86bd7309e026251aa2c",
+      "bytes": 5217
+    }
+  ],
+  "inputs": [
+    {
+      "file": "case.json",
+      "kind": "control",
+      "status": "read"
+    },
+    {
+      "file": "materials/config.yaml",
+      "kind": "config",
+      "status": "read"
+    },
+    {
+      "file": "materials/data_notes.md",
+      "kind": "notes",
+      "status": "read"
+    },
+    {
+      "file": "materials/requirements.txt",
+      "kind": "environment",
+      "status": "read"
+    },
+    {
+      "file": "materials/results.csv.txt",
+      "kind": "table",
+      "status": "read"
+    },
+    {
+      "file": "materials/train.log.txt",
+      "kind": "log",
+      "status": "read"
+    },
+    {
+      "file": "materials/train.py",
+      "kind": "code",
+      "status": "read"
+    },
+    {
+      "file": "task.md",
+      "kind": "control",
+      "status": "read"
+    }
+  ],
+  "audit": {
+    "status": "pass",
+    "errors": 0,
+    "warnings": 0,
+    "numbers_checked": 43,
+    "numbers_supported": 43
+  },
+  "render_notes": [
+    "PDF preview unavailable in this image; the HTML preview renders the same content in a browser and can be printed to PDF"
+  ],
+  "generated_at": "2026-12-02T19:07:37+0800",
+  "generator": {
+    "skill": "methods-experiments-writer",
+    "skill_version": "1.4.11"
+  },
+  "section_markdown": "<!-- 初稿：由 mx_prepare.py 依据材料生成。请核对题面和审计结果，保留有效的来源及确认标记，完成后删除本行。 -->\n\n## 方法与实验\n\n### 1 方法流程\n\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\n\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\n\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\n\n### 2 实验设置\n\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\n- 随机种子: 42 [F009]\n- 重复次数：材料中未给出【待作者确认】[Q02]。\n\n### 3 参数\n\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\n\n| 名称 | 取值 | 来源 |\n| --- | --- | --- |\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\n\n### 4 数据集与划分\n- 样本数 (train): 9600 [F018]\n- 样本数 (val): 1200 [F019]\n- 样本数 (test): 1200 [F020]\n- 样本数 (total): 12000 [F057]\nChnSentiCorp [F010]。\n数据集版本：材料中未给出【待作者确认】[Q03]。\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\n### 5 对照实验与结果\n\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\n统计方式：材料中未给出【待作者确认】[Q04]。\n\n`materials/results.csv.txt`:\n\n| 方法 | accuracy | f1 |\n| --- | --- | --- |\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\n\n日志记录的指标（已报告条目）：\n\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\n\n### 6 可复现性与限制\n\n复现清单：\n\n- [x] 代码版本: 3f9c2ab [F017]\n- [x] 环境文件: `materials/requirements.txt` [F031]\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\n- [ ] 数据来源: 【待作者确认】[Q05]\n\n限制与失效场景：\n\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\n- 限制条件：材料中未给出【待作者确认】[Q06]。\n\n### 7 待作者确认事项\n\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- [Q03] 请确认数据集版本或下载日期。\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\n- [Q06] 请确认方法的已知失效场景与适用范围。\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- [Q11] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- [Q12] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- [Q13] 请给出统计分析、绘图与评测所用软件及其版本。\n- [Q14] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n\n",
+  "parameter_table": "## 参数表（脚本由材料生成）\n\n| 参数 | 取值 | 单位 | 作用对象 | 来源 |\n| --- | --- | --- | --- | --- |\n| batch_size | 64 | samples | train | F006 materials/config.yaml:8 |\n| dataset | ChnSentiCorp |  | - | F056 materials/data_notes.md:3 |\n| dataset | ChnSentiCorp |  | data | F010 materials/config.yaml:13 |\n| dropout | 0.5 | - | model | F003 materials/config.yaml:4 |\n| epochs | 20 | epochs | train | F007 materials/config.yaml:9 |\n| hidden_size | 256 |  | model | F002 materials/config.yaml:3 |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | - | F025 materials/train.py:8 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.0005 | - | cli | F014 materials/train.log.txt:1 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | train | F005 materials/config.yaml:7 (C01) |\n| num_samples | 1200 |  | test | F020 materials/train.log.txt:4 |\n| num_samples | 12000 |  | total | F057 materials/data_notes.md:3 |\n| num_samples | 9600 |  | train | F018 materials/train.log.txt:4 |\n| num_samples | 1200 |  | val | F019 materials/train.log.txt:4 |\n| numpy_version | 1.26.4 |  | numpy | F032 materials/requirements.txt:2 |\n| optimizer | AdamW |  | code | F028 materials/train.py:12 |\n| optimizer | AdamW |  | train | F004 materials/config.yaml:6 |\n| seed | 42 |  | code | F026 materials/train.py:10 (+1) |\n| seed | 42 |  | train | F009 materials/config.yaml:11 |\n| split_ratio | 8:1:1 |  | - | F061 materials/data_notes.md:5 |\n| test_split | 0.1 |  | data | F012 materials/config.yaml:15 |\n| torch_version | 2.1.0 |  | torch | F030 materials/requirements.txt:1 |\n| val_split | 0.1 |  | data | F011 materials/config.yaml:14 |\n| weight_decay | 0.01 | - | - | F029 materials/train.py:12 |\n| weight_decay | 0.01 | - | train | F008 materials/config.yaml:10 |\n| hyperparameter_search | 【待作者确认】 |  |  | 缺失 |\n| normalization_basis | 【待作者确认】 |  |  | 缺失 |\n\n## 六类要素覆盖检查\n\n| 检查项 | 状态 | 依据 | 标准 |\n| --- | --- | --- | --- |\n| steps.run_command | 已有 | F013 | NeurIPS 6; Papers-with-Code README |\n| steps.entry_code | 已有 | code-files | - |\n| setup.hardware | 已有 | F016, F015 | NeurIPS 8; Pineau infrastructure; ACL C1 |\n| setup.software_versions | 已有 | F030, F033 | NeurIPS 6; Pineau code dependencies; ACS simulation |\n| setup.random_seed | 已有 | F009, F026, F027 | Pineau; ACS simulation Rule 6 |\n| setup.repeats | 缺失 【待作者确认】 | - | ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2 |\n| parameters.optimizer | 已有 | F004, F028 | - |\n| parameters.learning_rate | 已有 | F005, F014, F025 | - |\n| parameters.batch_size | 已有 | F006 | - |\n| parameters.training_length | 已有 | F007 | - |\n| parameters.simulation_settings | n/a | - | - |\n| data.dataset_name | 已有 | F010, F056 | - |\n| data.dataset_version | 缺失 【待作者确认】 | - | Pineau; ACS ML access date |\n| data.dataset_size | 已有 | F018, F019, F020, F057, F035 | - |\n| data.split | 已有 | F012, F011 | NeurIPS 6; Pineau; ACS ML |\n| data.preprocessing | 已有 | F060 | Pineau; REFORMS 4a-4c |\n| controls.baseline | 已有 | F052, F063 | DOME 4b; ACS ML |\n| controls.metric | 已有 | F036, F021, F022, F023 | - |\n| controls.same_budget | 已有 | F066 | Pineau hyper-parameters; REFORMS 5f |\n| controls.statistics | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 7/10; REFORMS 7b-7c |\n| repro.code_version | 已有 | F017 | NeurIPS 5; ACS simulation |\n| repro.environment_file | 已有 | F031 | Papers-with-Code; ACS simulation Rule 3 |\n| repro.data_access | 缺失 【待作者确认】 | - | NeurIPS 5/12; Nature data availability |\n| repro.limitations | 缺失 【待作者确认】 | - | NeurIPS 16; ARRIVE |\n| controls.tuning_budget | 缺失 【待作者确认】 | - | - |\n| controls.ablation_list | 缺失 【待作者确认】 | - | - |\n| setup.per_run_variance | 缺失 【待作者确认】 | - | - |\n| setup.compute_budget | 缺失 【待作者确认】 | - | NeurIPS 8; Pineau; ACL C1 |\n| setup.instrument | 缺失 【待作者确认】 | - | MIQE 4; ACS electrochemistry |\n| data.exclusion | 缺失 【待作者确认】 | - | Pineau; ARRIVE 3; ACS ML |\n| data.leakage | 缺失 【待作者确认】 | - | REFORMS 6; ACS ML |\n| data.subset_use | 缺失 【待作者确认】 | - | ACS Energy Lett Q3 |\n| controls.effect_size | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 10b |\n| controls.ablation | 缺失 【待作者确认】 | - | ACS Energy Lett Q4; CONSORT 21d |\n| parameters.hyperparameter_search | 缺失 【待作者确认】 | - | NeurIPS 6; Pineau; REFORMS 5e |\n| parameters.normalization_basis | 缺失 【待作者确认】 | - | ACS electrochemistry; Sun 2021 |\n| setup.analysis_software | 缺失 【待作者确认】 | - | Nature data analysis; ACL C4 |\n\n## 复现清单\n\n- [x] steps.run_command (NeurIPS 6; Papers-with-Code README): F013\n- [x] setup.hardware (NeurIPS 8; Pineau infrastructure; ACL C1): F016, F015\n- [x] setup.software_versions (NeurIPS 6; Pineau code dependencies; ACS simulation): F030, F033\n- [x] setup.random_seed (Pineau; ACS simulation Rule 6): F009, F026, F027\n- [ ] setup.repeats (ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2): 【待作者确认】\n- [ ] data.dataset_version (Pineau; ACS ML access date): 【待作者确认】\n- [x] repro.code_version (NeurIPS 5; ACS simulation): F017\n- [x] repro.environment_file (Papers-with-Code; ACS simulation Rule 3): F031\n- [ ] repro.data_access (NeurIPS 5/12; Nature data availability): 【待作者确认】\n- [ ] repro.limitations (NeurIPS 16; ARRIVE): 【待作者确认】\n- [ ] setup.per_run_variance: 【待作者确认】\n- [ ] setup.compute_budget (NeurIPS 8; Pineau; ACL C1): 【待作者确认】\n- [ ] setup.instrument (MIQE 4; ACS electrochemistry): 【待作者确认】\n- [ ] setup.analysis_software (Nature data analysis; ACL C4): 【待作者确认】\n\n## 待作者确认的问题\n\n- **Q01** (high, conflict C01): 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- **Q02** (high, missing setup.repeats): 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- **Q03** (high, missing data.dataset_version): 请确认数据集版本或下载日期。\n- **Q04** (medium, missing controls.statistics): 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- **Q05** (medium, missing repro.data_access): 请提供数据获取方式（链接、DOI 或申请途径）。\n- **Q06** (medium, missing repro.limitations): 请确认方法的已知失效场景与适用范围。\n- **Q07** (medium, missing controls.tuning_budget): 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- **Q08** (medium, missing controls.ablation_list): 请列出消融实验中去掉或替换的组件及对应结果。\n- **Q09** (high, missing setup.per_run_variance): 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- **Q10** (high, missing setup.compute_budget): 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- **Q11** (medium, missing controls.ablation): 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- **Q12** (high, missing parameters.hyperparameter_search): 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- **Q13** (high, missing setup.analysis_software): 请给出统计分析、绘图与评测所用软件及其版本。\n- **Q14** (medium, author-note F067): 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n",
+  "source_map": {
+    "number_trace": [
+      {
+        "draft_line": 9,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F058",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 10,
+        "text": "128",
+        "status": "supported",
+        "fact": "F059",
+        "source": "materials/data_notes.md:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "8",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "1",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 11,
+        "text": "1",
+        "status": "supported",
+        "fact": "F062",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "2.1.0",
+        "status": "supported",
+        "fact": "F030",
+        "source": "materials/requirements.txt:1",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "1.26.4",
+        "status": "supported",
+        "fact": "F032",
+        "source": "materials/requirements.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 19,
+        "text": "0.42.1",
+        "status": "supported",
+        "fact": "F033",
+        "source": "materials/requirements.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 20,
+        "text": "42",
+        "status": "supported",
+        "fact": "F009",
+        "source": "materials/config.yaml:11",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 25,
+        "text": "0.001",
+        "status": "supported",
+        "fact": "F005",
+        "source": "materials/config.yaml:7",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 25,
+        "text": "0.0005",
+        "status": "supported",
+        "fact": "F014",
+        "source": "materials/train.log.txt:1",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 32,
+        "text": "64",
+        "status": "supported",
+        "fact": "F006",
+        "source": "materials/config.yaml:8",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 33,
+        "text": "20",
+        "status": "supported",
+        "fact": "F007",
+        "source": "materials/config.yaml:9",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 34,
+        "text": "0.01",
+        "status": "supported",
+        "fact": "F008",
+        "source": "materials/config.yaml:10",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 35,
+        "text": "0.01",
+        "status": "supported",
+        "fact": "F029",
+        "source": "materials/train.py:12",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 36,
+        "text": "0.5",
+        "status": "supported",
+        "fact": "F003",
+        "source": "materials/config.yaml:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 37,
+        "text": "256",
+        "status": "supported",
+        "fact": "F002",
+        "source": "materials/config.yaml:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 40,
+        "text": "9600",
+        "status": "supported",
+        "fact": "F018",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 41,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F019",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 42,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F020",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 43,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F057",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "8",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1",
+        "status": "supported",
+        "fact": "F061",
+        "source": "materials/data_notes.md:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "0.1",
+        "status": "supported",
+        "fact": "F011",
+        "source": "materials/config.yaml:14",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "0.1",
+        "status": "supported",
+        "fact": "F012",
+        "source": "materials/config.yaml:15",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "12000",
+        "status": "supported",
+        "fact": "F057",
+        "source": "materials/data_notes.md:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "9600",
+        "status": "supported",
+        "fact": "F018",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F019",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 46,
+        "text": "1200",
+        "status": "supported",
+        "fact": "F020",
+        "source": "materials/train.log.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 47,
+        "text": "128",
+        "status": "supported",
+        "fact": "F060",
+        "source": "materials/data_notes.md:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 58,
+        "text": "0.905",
+        "status": "supported",
+        "fact": "F041",
+        "source": "materials/results.csv.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 58,
+        "text": "0.901",
+        "status": "supported",
+        "fact": "F042",
+        "source": "materials/results.csv.txt:2",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 59,
+        "text": "0.884",
+        "status": "supported",
+        "fact": "F047",
+        "source": "materials/results.csv.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 59,
+        "text": "0.879",
+        "status": "supported",
+        "fact": "F048",
+        "source": "materials/results.csv.txt:3",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 60,
+        "text": "0.931",
+        "status": "supported",
+        "fact": "F054",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 60,
+        "text": "0.929",
+        "status": "supported",
+        "fact": "F055",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 61,
+        "text": "0.931",
+        "status": "supported",
+        "fact": "F054",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 61,
+        "text": "0.929",
+        "status": "supported",
+        "fact": "F055",
+        "source": "materials/results.csv.txt:4",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 65,
+        "text": "0.912",
+        "status": "supported",
+        "fact": "F021",
+        "source": "materials/train.log.txt:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 66,
+        "text": "0.241",
+        "status": "supported",
+        "fact": "F022",
+        "source": "materials/train.log.txt:5",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 67,
+        "text": "0.905",
+        "status": "supported",
+        "fact": "F023",
+        "source": "materials/train.log.txt:6",
+        "draft_file": "draft.md"
+      },
+      {
+        "draft_line": 68,
+        "text": "0.901",
+        "status": "supported",
+        "fact": "F024",
+        "source": "materials/train.log.txt:6",
+        "draft_file": "draft.md"
+      }
+    ],
+    "facts_cited": [
+      {
+        "id": "F001",
+        "name": "model",
+        "value": "TextCNN",
+        "file": "materials/config.yaml",
+        "line": 2
+      },
+      {
+        "id": "F002",
+        "name": "hidden_size",
+        "value": "256",
+        "file": "materials/config.yaml",
+        "line": 3
+      },
+      {
+        "id": "F003",
+        "name": "dropout",
+        "value": "0.5",
+        "file": "materials/config.yaml",
+        "line": 4
+      },
+      {
+        "id": "F004",
+        "name": "optimizer",
+        "value": "AdamW",
+        "file": "materials/config.yaml",
+        "line": 6
+      },
+      {
+        "id": "F005",
+        "name": "learning_rate",
+        "value": "0.001",
+        "file": "materials/config.yaml",
+        "line": 7
+      },
+      {
+        "id": "F006",
+        "name": "batch_size",
+        "value": "64",
+        "file": "materials/config.yaml",
+        "line": 8
+      },
+      {
+        "id": "F007",
+        "name": "epochs",
+        "value": "20",
+        "file": "materials/config.yaml",
+        "line": 9
+      },
+      {
+        "id": "F008",
+        "name": "weight_decay",
+        "value": "0.01",
+        "file": "materials/config.yaml",
+        "line": 10
+      },
+      {
+        "id": "F009",
+        "name": "seed",
+        "value": "42",
+        "file": "materials/config.yaml",
+        "line": 11
+      },
+      {
+        "id": "F010",
+        "name": "dataset",
+        "value": "ChnSentiCorp",
+        "file": "materials/config.yaml",
+        "line": 13
+      },
+      {
+        "id": "F011",
+        "name": "val_split",
+        "value": "0.1",
+        "file": "materials/config.yaml",
+        "line": 14
+      },
+      {
+        "id": "F012",
+        "name": "test_split",
+        "value": "0.1",
+        "file": "materials/config.yaml",
+        "line": 15
+      },
+      {
+        "id": "F013",
+        "name": "command",
+        "value": "python train.py --config config.yaml --lr 0.0005",
+        "file": "materials/train.log.txt",
+        "line": 1
+      },
+      {
+        "id": "F014",
+        "name": "learning_rate",
+        "value": "0.0005",
+        "file": "materials/train.log.txt",
+        "line": 1
+      },
+      {
+        "id": "F015",
+        "name": "device",
+        "value": "NVIDIA A100-SXM4-40GB",
+        "file": "materials/train.log.txt",
+        "line": 2
+      },
+      {
+        "id": "F016",
+        "name": "gpu",
+        "value": "NVIDIA A100-SXM4",
+        "file": "materials/train.log.txt",
+        "line": 2
+      },
+      {
+        "id": "F017",
+        "name": "code_version",
+        "value": "3f9c2ab",
+        "file": "materials/train.log.txt",
+        "line": 3
+      },
+      {
+        "id": "F018",
+        "name": "num_samples",
+        "value": "9600",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F019",
+        "name": "num_samples",
+        "value": "1200",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F020",
+        "name": "num_samples",
+        "value": "1200",
+        "file": "materials/train.log.txt",
+        "line": 4
+      },
+      {
+        "id": "F021",
+        "name": "val_acc",
+        "value": "0.912",
+        "file": "materials/train.log.txt",
+        "line": 5
+      },
+      {
+        "id": "F022",
+        "name": "val_loss",
+        "value": "0.241",
+        "file": "materials/train.log.txt",
+        "line": 5
+      },
+      {
+        "id": "F023",
+        "name": "test_acc",
+        "value": "0.905",
+        "file": "materials/train.log.txt",
+        "line": 6
+      },
+      {
+        "id": "F024",
+        "name": "test_f1",
+        "value": "0.901",
+        "file": "materials/train.log.txt",
+        "line": 6
+      },
+      {
+        "id": "F028",
+        "name": "optimizer",
+        "value": "AdamW",
+        "file": "materials/train.py",
+        "line": 12
+      },
+      {
+        "id": "F029",
+        "name": "weight_decay",
+        "value": "0.01",
+        "file": "materials/train.py",
+        "line": 12
+      },
+      {
+        "id": "F030",
+        "name": "torch_version",
+        "value": "2.1.0",
+        "file": "materials/requirements.txt",
+        "line": 1
+      },
+      {
+        "id": "F031",
+        "name": "environment_file",
+        "value": "materials/requirements.txt",
+        "file": "materials/requirements.txt",
+        "line": 1
+      },
+      {
+        "id": "F032",
+        "name": "numpy_version",
+        "value": "1.26.4",
+        "file": "materials/requirements.txt",
+        "line": 2
+      },
+      {
+        "id": "F033",
+        "name": "package_version",
+        "value": "0.42.1",
+        "file": "materials/requirements.txt",
+        "line": 3
+      },
+      {
+        "id": "F040",
+        "name": "result_row_label",
+        "value": "TextCNN (ours)",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F041",
+        "name": "result:accuracy",
+        "value": "0.905",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F042",
+        "name": "result:f1",
+        "value": "0.901",
+        "file": "materials/results.csv.txt",
+        "line": 2
+      },
+      {
+        "id": "F046",
+        "name": "result_row_label",
+        "value": "BiLSTM",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F047",
+        "name": "result:accuracy",
+        "value": "0.884",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F048",
+        "name": "result:f1",
+        "value": "0.879",
+        "file": "materials/results.csv.txt",
+        "line": 3
+      },
+      {
+        "id": "F052",
+        "name": "baseline",
+        "value": "BERT-base",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F053",
+        "name": "result_row_label",
+        "value": "BERT-base",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F054",
+        "name": "result:accuracy",
+        "value": "0.931",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F055",
+        "name": "result:f1",
+        "value": "0.929",
+        "file": "materials/results.csv.txt",
+        "line": 4
+      },
+      {
+        "id": "F057",
+        "name": "num_samples",
+        "value": "12000",
+        "file": "materials/data_notes.md",
+        "line": 3
+      },
+      {
+        "id": "F058",
+        "name": "procedure_step",
+        "value": "数据集：ChnSentiCorp 情感二分类，共 12000 条评论。",
+        "file": "materials/data_notes.md",
+        "line": 3
+      },
+      {
+        "id": "F059",
+        "name": "procedure_step",
+        "value": "预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128。",
+        "file": "materials/data_notes.md",
+        "line": 4
+      },
+      {
+        "id": "F060",
+        "name": "preprocessing",
+        "value": "- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128。",
+        "file": "materials/data_notes.md",
+        "line": 4
+      },
+      {
+        "id": "F061",
+        "name": "split_ratio",
+        "value": "8:1:1",
+        "file": "materials/data_notes.md",
+        "line": 5
+      },
+      {
+        "id": "F062",
+        "name": "procedure_step",
+        "value": "划分：按 8:1:1 随机划分训练/验证/测试集。",
+        "file": "materials/data_notes.md",
+        "line": 5
+      },
+      {
+        "id": "F063",
+        "name": "baseline",
+        "value": "BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      },
+      {
+        "id": "F065",
+        "name": "procedure_step",
+        "value": "基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      },
+      {
+        "id": "F066",
+        "name": "budget_parity",
+        "value": "- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。",
+        "file": "materials/data_notes.md",
+        "line": 6
+      }
+    ]
+  },
+  "author_questions": [
+    {
+      "id": "Q01",
+      "type": "conflict",
+      "ref": "C01",
+      "priority": "high",
+      "question": "参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？"
+    },
+    {
+      "id": "Q02",
+      "type": "missing",
+      "ref": "setup.repeats",
+      "priority": "high",
+      "question": "请确认每个设置重复运行的次数，以及报告的是单次还是均值。"
+    },
+    {
+      "id": "Q03",
+      "type": "missing",
+      "ref": "data.dataset_version",
+      "priority": "high",
+      "question": "请确认数据集版本或下载日期。"
+    },
+    {
+      "id": "Q04",
+      "type": "missing",
+      "ref": "controls.statistics",
+      "priority": "medium",
+      "question": "请确认统计方式（均值±标准差、重复次数、显著性检验）。"
+    },
+    {
+      "id": "Q05",
+      "type": "missing",
+      "ref": "repro.data_access",
+      "priority": "medium",
+      "question": "请提供数据获取方式（链接、DOI 或申请途径）。"
+    },
+    {
+      "id": "Q06",
+      "type": "missing",
+      "ref": "repro.limitations",
+      "priority": "medium",
+      "question": "请确认方法的已知失效场景与适用范围。"
+    },
+    {
+      "id": "Q07",
+      "type": "missing",
+      "ref": "controls.tuning_budget",
+      "priority": "medium",
+      "question": "请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。"
+    },
+    {
+      "id": "Q08",
+      "type": "missing",
+      "ref": "controls.ablation_list",
+      "priority": "medium",
+      "question": "请列出消融实验中去掉或替换的组件及对应结果。"
+    },
+    {
+      "id": "Q09",
+      "type": "missing",
+      "ref": "setup.per_run_variance",
+      "priority": "high",
+      "question": "请确认报告的是单次运行结果还是多次运行的均值与方差。"
+    },
+    {
+      "id": "Q10",
+      "type": "missing",
+      "ref": "setup.compute_budget",
+      "priority": "high",
+      "question": "请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。"
+    },
+    {
+      "id": "Q11",
+      "type": "missing",
+      "ref": "controls.ablation",
+      "priority": "medium",
+      "question": "请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。"
+    },
+    {
+      "id": "Q12",
+      "type": "missing",
+      "ref": "parameters.hyperparameter_search",
+      "priority": "high",
+      "question": "请给出超参数搜索空间、搜索次数与最终取值的选择方法。"
+    },
+    {
+      "id": "Q13",
+      "type": "missing",
+      "ref": "setup.analysis_software",
+      "priority": "high",
+      "question": "请给出统计分析、绘图与评测所用软件及其版本。"
+    },
+    {
+      "id": "Q14",
+      "type": "author-note",
+      "ref": "F067",
+      "priority": "medium",
+      "question": "材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。"
+    }
+  ],
+  "field_mapping": {
+    "section_markdown": "filled from 'manuscript'",
+    "parameter_table": "filled from 'parameter_table'",
+    "source_map": "filled from 'sources'",
+    "author_questions": "filled from 'author_confirmation'"
+  }
+}

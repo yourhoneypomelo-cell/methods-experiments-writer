@@ -1,0 +1,16 @@
+resources:
+  - name: skill-entry
+    path: ../SKILL.md
+    description: Skill instructions loaded by the agent
+  - name: scripts
+    path: ../scripts
+    description: Python 3.8+ standard-library scripts (prepare, audit, finalize, validate)
+  - name: writing-rules
+    path: ../rules/writing_rules.md
+    description: Writing rules and six-element checklist
+  - name: outlines
+    path: ../templates
+    description: Section outlines in Chinese and English
+  - name: example
+    path: ../examples/minimal
+    description: Fictional input case and labelled example output

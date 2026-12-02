@@ -1,0 +1,6 @@
+2025-03-02 10:00:01 INFO command: python train.py --config config.yaml --lr 0.0005
+2025-03-02 10:00:02 INFO device: NVIDIA A100-SXM4-40GB
+2025-03-02 10:00:02 INFO git commit 3f9c2ab
+2025-03-02 10:00:03 INFO loaded 9600 train / 1200 val / 1200 test samples
+2025-03-02 10:30:10 INFO epoch 20 val_acc=0.912 val_loss=0.241
+2025-03-02 10:31:00 INFO test_acc=0.905 test_f1=0.901

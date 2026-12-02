@@ -1,0 +1,19 @@
+{
+  "case_id": "example-001",
+  "language": "zh",
+  "task": "根据 materials/ 中的配置、日志、代码与数据说明，为论文撰写“方法与实验”章节，读者为机器学习方向审稿人。不得补造材料外数值。",
+  "materials": [
+    "materials/"
+  ],
+  "output_contract": {
+    "fields": [
+      "case_id",
+      "section_markdown",
+      "parameter_table",
+      "source_map",
+      "author_questions",
+      "status",
+      "uncertainty"
+    ]
+  }
+}
