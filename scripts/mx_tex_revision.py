@@ -6,6 +6,7 @@ import hashlib
 import re
 from bisect import bisect_left
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 from mx_common import decimals_of, iter_numbers, normalize_numbers, number_matches, read_json
@@ -22,6 +23,10 @@ ENVIRONMENT = re.compile(r"\\(begin|end)\{([A-Za-z0-9*]+)\}")
 LABEL = re.compile(r"\\label\s*\{([^{}]+)\}")
 PROSE_BOUNDARY = re.compile(r"^\s*\\(?:begin|end|section|subsection|subsubsection|paragraph|caption|item)\b")
 COMMAND = re.compile(r"\\([A-Za-z]+|.)")
+ALIGNMENT_TOKEN = re.compile(ENVIRONMENT.pattern + "|" + COMMAND.pattern + r"|[{}&]")
+SIMPLE_TABULAR_FORMAT = re.compile(r"\s*(?:\[[tbc]\]\s*)?\{([lcr| \t]+)\}")
+ROW_TERMINATORS = {"\\", "tabularnewline", "cr", "crcr"}
+TABLE_RULES = {"hline", "toprule", "midrule", "bottomrule", "cmidrule", "cline"}
 SI = re.compile(r"\\(?:SI|qty)\s*\{([^{}]+)\}\s*\{([^{}]+)\}")
 NUM = re.compile(r"\\num\s*\{([^{}]+)\}")
 TAG = re.compile(r"\bF\d{3,}\b")
@@ -29,7 +34,7 @@ LOCATION = re.compile(r"\[([^][:\r\n]+):([1-9]\d*)\]")
 FORMATTING = frozenset(r"""
     section subsection subsubsection paragraph subparagraph documentclass usepackage
     textbf textit emph texttt textnormal textrm textsf textsc underline
-    hline toprule midrule bottomrule cmidrule cline centering caption
+    hline toprule midrule bottomrule cmidrule cline tabularnewline cr crcr centering caption
     multicolumn multirow item noindent par small normalsize footnotesize
     LaTeX TeX ldots textbackslash textasciitilde textasciicircum
 """.split())
@@ -183,6 +188,50 @@ def syntax_findings(lines, add):
         add("tex_structure", f"{environment} environment is not closed", number)
 
 
+@dataclass
+class AlignmentScope:
+    environment: str
+    group_depth: int
+    columns: int
+    separators: int = 0
+
+
+def alignment_findings(lines, add):
+    """Check top-level row boundaries in tabular environments with simple column formats."""
+    scopes = []
+    group_depth = 0
+    for number, raw in enumerate(lines, 1):
+        code, _ = split_comment(raw)
+        for token in ALIGNMENT_TOKEN.finditer(code):
+            action, environment, command = token.groups()
+            if action == "begin":
+                fmt = SIMPLE_TABULAR_FORMAT.match(code, token.end()) if environment == "tabular" else None
+                columns = sum(column in "lcr" for column in fmt[1]) if fmt else 0
+                scopes.append(AlignmentScope(environment, group_depth, columns))
+                continue
+            if action == "end":
+                if not scopes or scopes[-1].environment != environment:
+                    return  # The syntax check reports the unmatched environment.
+                scopes.pop()
+                continue
+            if token[0] == "{":
+                group_depth += 1
+            elif token[0] == "}":
+                group_depth -= 1
+            if not scopes or not scopes[-1].columns or scopes[-1].group_depth != group_depth:
+                continue
+            scope = scopes[-1]
+            if command in ROW_TERMINATORS:
+                scope.separators = 0
+            elif token[0] == "&":
+                scope.separators += 1
+                if scope.separators == scope.columns:
+                    add("tex_table_alignment", "too many column separators in a tabular row; "
+                        r"check for a missing \\ before a source comment", number)
+            elif command in TABLE_RULES and 0 < scope.separators < scope.columns:
+                add("tex_table_alignment", r"end the tabular row with \\ before the horizontal rule", number)
+
+
 def shared_split_findings(prose, evidence_lines):
     from mx_audit import SHARED_SPLIT_RE, asserted_phrases, shared_split_finding
 
@@ -251,6 +300,7 @@ def audit_revision(work, input_dir=None):
     if not any(new_code):
         add("tex_structure", "the work copy has no manuscript content")
     syntax_findings(current, add)
+    alignment_findings(current, add)
     removed_labels = Counter(LABEL.findall("\n".join(old_code))) - Counter(LABEL.findall("\n".join(new_code)))
     if removed_labels:
         add("tex_labels_removed", "original labels were removed: " + ", ".join(sorted(removed_labels)))

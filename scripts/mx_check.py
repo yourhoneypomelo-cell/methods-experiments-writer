@@ -73,6 +73,34 @@ def show_range_reviews(audit, work):
         print(f"  ... and {len(ranges) - 3} more fact-ID range(s) in {work / 'audit.json'}.")
 
 
+def show_evidence_reviews(audit, work, input_dir):
+    show_range_reviews(audit, work)
+    relevant_types = {"comparison_split_unverified", "replication_unverified", "evaluation_scope_unverified"}
+    review = dict.fromkeys(
+        (f["line"], f["type"], f["message"]) for f in audit.get("findings", []) if f["type"] in relevant_types
+    )
+    for number, kind, message in list(review)[:3]:
+        print(f"  Review line {number}: {kind}: {message}")
+    changes = work / "changes.md"
+    if not changes.is_file():
+        return
+    from mx_audit import REPLICATION_REVIEW, change_log_replication_lines
+
+    facts = read_json(work / "facts.json", []) or []
+    meta = read_json(work / "case_meta.json", {}) or {}
+    lines = list(change_log_replication_lines(read_text(changes), facts, meta))
+    for number in lines[:3]:
+        print(f"  Review changes.md line {number}: replication_unverified: {REPLICATION_REVIEW}")
+    if len(lines) > 3:
+        print(f"  ... and {len(lines) - 3} more run-count claims to verify in changes.md.")
+    locations = list(dict.fromkeys(change_log_line_reviews(work, input_dir)))
+    for number, location, count in locations[:3]:
+        print(f"  Review changes.md line {number}: {location} refers outside the material's {count} physical lines. "
+              "Check the source and correct the line reference.")
+    if len(locations) > 3:
+        print(f"  ... and {len(locations) - 3} more out-of-range references in changes.md.")
+
+
 def main(argv=None):
     d = default_dirs()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -96,41 +124,24 @@ def main(argv=None):
             final_rc = mx_finalize.main(["--work", str(work), "--out", str(out)])
         if final_rc:
             print("FAIL: could not finalize the edited draft. See the error above.")
+            show_evidence_reviews(audit, work, args.input)
             return final_rc
         problems = mx_validate.validate(work, out)
         if problems:
             print("FAIL: result.json does not meet the output contract:")
             for problem in problems[:5]:
                 print(f"  {problem}")
+            show_evidence_reviews(audit, work, args.input)
             return 1
         print(f"PASS: audit 0 errors, {audit.get('warnings', 0)} warning(s); result.json valid")
-        show_range_reviews(audit, work)
-        review = [f for f in audit.get("findings", []) if f["type"] in {
-            "comparison_split_unverified", "replication_unverified",
-        }]
-        for finding in review[:3]:
-            print(f"  Review line {finding['line']}: {finding['type']}: {finding['message']}")
+        show_evidence_reviews(audit, work, args.input)
         result = read_json(out / "result.json", {}) or {}
         for finding in result.get("markdown_revision", {}).get("review", []):
             print(f"  Review line {finding['line']}: {finding['type']}: {finding['message']}")
-        changes = work / "changes.md"
-        if changes.is_file():
-            facts = read_json(work / "facts.json", []) or []
-            meta = read_json(work / "case_meta.json", {}) or {}
-            lines = list(mx_audit.change_log_replication_lines(read_text(changes), facts, meta))
-            for number in lines[:3]:
-                print(f"  Review changes.md line {number}: replication_unverified: {mx_audit.REPLICATION_REVIEW}")
-            if len(lines) > 3:
-                print(f"  ... and {len(lines) - 3} more run-count claims to verify in changes.md.")
-        locations = change_log_line_reviews(work, args.input)
-        for number, location, count in locations[:3]:
-            print(f"  Review changes.md line {number}: {location} refers outside the material's {count} physical lines. "
-                  "Check the source and correct the line reference.")
-        if len(locations) > 3:
-            print(f"  ... and {len(locations) - 3} more out-of-range references in changes.md.")
         return 0
     if not errors:
         print(f"FAIL: could not audit the edited draft. See {work / 'audit.json'}.")
+        show_evidence_reviews(audit, work, args.input)
         return 1
     print(f"AUDIT: {len(errors)} error(s); fix these lines, then run mx_check.py again:")
     for f in errors[:5]:
@@ -140,7 +151,7 @@ def main(argv=None):
         print(f"  line {f.get('line', '-')}: {f['type']}: {f.get('message', '')[:120]}{hint}")
     if len(errors) > 5:
         print(f"  ... and {len(errors) - 5} more in {work}/audit.json")
-    show_range_reviews(audit, work)
+    show_evidence_reviews(audit, work, args.input)
     meta = read_json(work / "case_meta.json", {}) or {}
     changes = work / "changes.md"
     if meta.get("markdown_revision") and (not changes.is_file() or not read_text(changes).strip()):

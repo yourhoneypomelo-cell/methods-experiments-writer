@@ -6,12 +6,12 @@
   "main_result": {
     "manuscript_file": "methods_experiments_section.md",
     "language": "zh",
-    "text": "<!-- 初稿：由 mx_prepare.py 依据材料生成。请核对题面和审计结果，保留有效的来源及确认标记，完成后删除本行。 -->\n\n## 方法与实验\n\n### 1 方法流程\n\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\n\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\n\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\n\n### 2 实验设置\n\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\n- 随机种子: 42 [F009]\n- 重复次数：材料中未给出【待作者确认】[Q02]。\n\n### 3 参数\n\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\n\n| 名称 | 取值 | 来源 |\n| --- | --- | --- |\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\n\n### 4 数据集与划分\n- 样本数 (train): 9600 [F018]\n- 样本数 (val): 1200 [F019]\n- 样本数 (test): 1200 [F020]\n- 样本数 (total): 12000 [F057]\nChnSentiCorp [F010]。\n数据集版本：材料中未给出【待作者确认】[Q03]。\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\n### 5 对照实验与结果\n\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\n统计方式：材料中未给出【待作者确认】[Q04]。\n\n`materials/results.csv.txt`:\n\n| 方法 | accuracy | f1 |\n| --- | --- | --- |\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\n\n日志记录的指标（已报告条目）：\n\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\n\n### 6 可复现性与限制\n\n复现清单：\n\n- [x] 代码版本: 3f9c2ab [F017]\n- [x] 环境文件: `materials/requirements.txt` [F031]\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\n- [ ] 数据来源: 【待作者确认】[Q05]\n\n限制与失效场景：\n\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\n- 限制条件：材料中未给出【待作者确认】[Q06]。\n\n### 7 待作者确认事项\n\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- [Q03] 请确认数据集版本或下载日期。\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\n- [Q06] 请确认方法的已知失效场景与适用范围。\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- [Q11] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- [Q12] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- [Q13] 请给出统计分析、绘图与评测所用软件及其版本。\n- [Q14] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n\n"
+    "text": "## 方法与实验\r\n\r\n### 1 方法流程\r\n\r\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\r\n\r\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\r\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\r\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\r\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\r\n\r\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\r\n\r\n### 2 实验设置\r\n\r\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\r\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\r\n- 随机种子: 42 [F009]\r\n- 重复次数：材料中未给出【待作者确认】[Q02]。\r\n\r\n### 3 参数\r\n\r\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\r\n\r\n| 名称 | 取值 | 来源 |\r\n| --- | --- | --- |\r\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\r\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\r\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\r\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\r\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\r\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\r\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\r\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\r\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\r\n\r\n### 4 数据集与划分\r\n- 样本数 (train): 9600 [F018]\r\n- 样本数 (val): 1200 [F019]\r\n- 样本数 (test): 1200 [F020]\r\n- 样本数 (total): 12000 [F057]\r\nChnSentiCorp [F010]。\r\n数据集版本：材料中未给出【待作者确认】[Q03]。\r\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\r\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\r\n### 5 对照实验与结果\r\n\r\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\r\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\r\n统计方式：材料中未给出【待作者确认】[Q04]。\r\n\r\n`materials/results.csv.txt`:\r\n\r\n| 方法 | accuracy | f1 |\r\n| --- | --- | --- |\r\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\r\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\r\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\r\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\r\n\r\n日志记录的指标（已报告条目）：\r\n\r\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\r\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\r\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\r\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\r\n\r\n### 6 可复现性与限制\r\n\r\n复现清单：\r\n\r\n- [x] 代码版本: 3f9c2ab [F017]\r\n- [x] 环境文件: `materials/requirements.txt` [F031]\r\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\r\n- [ ] 数据来源: 【待作者确认】[Q05]\r\n\r\n限制与失效场景：\r\n\r\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\r\n- 限制条件：材料中未给出【待作者确认】[Q06]。\r\n\r\n### 7 待作者确认事项\r\n\r\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\r\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\r\n- [Q03] 请确认数据集版本或下载日期。\r\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\r\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\r\n- [Q06] 请确认方法的已知失效场景与适用范围。\r\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\r\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\r\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\r\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\r\n- [Q11] 请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。\r\n- [Q12] 请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。\r\n- [Q13] 请说明使用的是公开数据集的哪个子集或版本，以及为什么。\r\n- [Q14] 请给出效应量与置信区间（不只是均值±标准差）。\r\n- [Q15] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\r\n- [Q16] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\r\n- [Q17] 请给出统计分析、绘图与评测所用软件及其版本。\r\n- [Q18] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\r\n\r\n"
   },
   "sources": {
     "number_trace": [
       {
-        "draft_line": 9,
+        "draft_line": 7,
         "text": "12000",
         "status": "supported",
         "fact": "F058",
@@ -19,7 +19,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 10,
+        "draft_line": 8,
         "text": "128",
         "status": "supported",
         "fact": "F059",
@@ -27,7 +27,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "8",
         "status": "supported",
         "fact": "F062",
@@ -35,7 +35,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "1",
         "status": "supported",
         "fact": "F062",
@@ -43,7 +43,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "1",
         "status": "supported",
         "fact": "F062",
@@ -51,7 +51,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "2.1.0",
         "status": "supported",
         "fact": "F030",
@@ -59,7 +59,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "1.26.4",
         "status": "supported",
         "fact": "F032",
@@ -67,7 +67,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "0.42.1",
         "status": "supported",
         "fact": "F033",
@@ -75,7 +75,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 20,
+        "draft_line": 18,
         "text": "42",
         "status": "supported",
         "fact": "F009",
@@ -83,7 +83,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 25,
+        "draft_line": 23,
         "text": "0.001",
         "status": "supported",
         "fact": "F005",
@@ -91,7 +91,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 25,
+        "draft_line": 23,
         "text": "0.0005",
         "status": "supported",
         "fact": "F014",
@@ -99,7 +99,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 32,
+        "draft_line": 30,
         "text": "64",
         "status": "supported",
         "fact": "F006",
@@ -107,7 +107,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 33,
+        "draft_line": 31,
         "text": "20",
         "status": "supported",
         "fact": "F007",
@@ -115,7 +115,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 34,
+        "draft_line": 32,
         "text": "0.01",
         "status": "supported",
         "fact": "F008",
@@ -123,7 +123,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 35,
+        "draft_line": 33,
         "text": "0.01",
         "status": "supported",
         "fact": "F029",
@@ -131,7 +131,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 36,
+        "draft_line": 34,
         "text": "0.5",
         "status": "supported",
         "fact": "F003",
@@ -139,7 +139,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 37,
+        "draft_line": 35,
         "text": "256",
         "status": "supported",
         "fact": "F002",
@@ -147,7 +147,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 40,
+        "draft_line": 38,
         "text": "9600",
         "status": "supported",
         "fact": "F018",
@@ -155,7 +155,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 41,
+        "draft_line": 39,
         "text": "1200",
         "status": "supported",
         "fact": "F019",
@@ -163,7 +163,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 42,
+        "draft_line": 40,
         "text": "1200",
         "status": "supported",
         "fact": "F020",
@@ -171,7 +171,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 43,
+        "draft_line": 41,
         "text": "12000",
         "status": "supported",
         "fact": "F057",
@@ -179,7 +179,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "8",
         "status": "supported",
         "fact": "F061",
@@ -187,7 +187,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1",
         "status": "supported",
         "fact": "F061",
@@ -195,7 +195,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1",
         "status": "supported",
         "fact": "F061",
@@ -203,7 +203,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "0.1",
         "status": "supported",
         "fact": "F011",
@@ -211,7 +211,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "0.1",
         "status": "supported",
         "fact": "F012",
@@ -219,7 +219,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "12000",
         "status": "supported",
         "fact": "F057",
@@ -227,7 +227,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "9600",
         "status": "supported",
         "fact": "F018",
@@ -235,7 +235,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1200",
         "status": "supported",
         "fact": "F019",
@@ -243,7 +243,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1200",
         "status": "supported",
         "fact": "F020",
@@ -251,7 +251,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 47,
+        "draft_line": 45,
         "text": "128",
         "status": "supported",
         "fact": "F060",
@@ -259,7 +259,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 58,
+        "draft_line": 56,
         "text": "0.905",
         "status": "supported",
         "fact": "F041",
@@ -267,7 +267,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 58,
+        "draft_line": 56,
         "text": "0.901",
         "status": "supported",
         "fact": "F042",
@@ -275,7 +275,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 59,
+        "draft_line": 57,
         "text": "0.884",
         "status": "supported",
         "fact": "F047",
@@ -283,7 +283,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 59,
+        "draft_line": 57,
         "text": "0.879",
         "status": "supported",
         "fact": "F048",
@@ -291,7 +291,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 60,
+        "draft_line": 58,
         "text": "0.931",
         "status": "supported",
         "fact": "F054",
@@ -299,7 +299,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 60,
+        "draft_line": 58,
         "text": "0.929",
         "status": "supported",
         "fact": "F055",
@@ -307,7 +307,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 61,
+        "draft_line": 59,
         "text": "0.931",
         "status": "supported",
         "fact": "F054",
@@ -315,7 +315,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 61,
+        "draft_line": 59,
         "text": "0.929",
         "status": "supported",
         "fact": "F055",
@@ -323,7 +323,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 65,
+        "draft_line": 63,
         "text": "0.912",
         "status": "supported",
         "fact": "F021",
@@ -331,7 +331,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 66,
+        "draft_line": 64,
         "text": "0.241",
         "status": "supported",
         "fact": "F022",
@@ -339,7 +339,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 67,
+        "draft_line": 65,
         "text": "0.905",
         "status": "supported",
         "fact": "F023",
@@ -347,7 +347,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 68,
+        "draft_line": 66,
         "text": "0.901",
         "status": "supported",
         "fact": "F024",
@@ -728,14 +728,12 @@
       "controls.ablation_list",
       "setup.per_run_variance",
       "setup.compute_budget",
-      "setup.instrument",
       "data.exclusion",
       "data.leakage",
       "data.subset_use",
       "controls.effect_size",
       "controls.ablation",
       "parameters.hyperparameter_search",
-      "parameters.normalization_basis",
       "setup.analysis_software"
     ],
     "unreadable_materials": [],
@@ -817,26 +815,54 @@
     {
       "id": "Q11",
       "type": "missing",
+      "ref": "data.exclusion",
+      "priority": "high",
+      "question": "请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。"
+    },
+    {
+      "id": "Q12",
+      "type": "missing",
+      "ref": "data.leakage",
+      "priority": "high",
+      "question": "请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。"
+    },
+    {
+      "id": "Q13",
+      "type": "missing",
+      "ref": "data.subset_use",
+      "priority": "high",
+      "question": "请说明使用的是公开数据集的哪个子集或版本，以及为什么。"
+    },
+    {
+      "id": "Q14",
+      "type": "missing",
+      "ref": "controls.effect_size",
+      "priority": "medium",
+      "question": "请给出效应量与置信区间（不只是均值±标准差）。"
+    },
+    {
+      "id": "Q15",
+      "type": "missing",
       "ref": "controls.ablation",
       "priority": "medium",
       "question": "请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。"
     },
     {
-      "id": "Q12",
+      "id": "Q16",
       "type": "missing",
       "ref": "parameters.hyperparameter_search",
       "priority": "high",
       "question": "请给出超参数搜索空间、搜索次数与最终取值的选择方法。"
     },
     {
-      "id": "Q13",
+      "id": "Q17",
       "type": "missing",
       "ref": "setup.analysis_software",
       "priority": "high",
       "question": "请给出统计分析、绘图与评测所用软件及其版本。"
     },
     {
-      "id": "Q14",
+      "id": "Q18",
       "type": "author-note",
       "ref": "F067",
       "priority": "medium",
@@ -854,14 +880,12 @@
       "controls.ablation_list",
       "setup.per_run_variance",
       "setup.compute_budget",
-      "setup.instrument",
       "data.exclusion",
       "data.leakage",
       "data.subset_use",
       "controls.effect_size",
       "controls.ablation",
       "parameters.hyperparameter_search",
-      "parameters.normalization_basis",
       "setup.analysis_software"
     ],
     "conflicts": [
@@ -904,7 +928,6 @@
         "missing": [
           "analysis_software",
           "compute_budget",
-          "instrument",
           "per_run_variance",
           "repeats"
         ],
@@ -912,7 +935,7 @@
           "Q02",
           "Q09",
           "Q10",
-          "Q13"
+          "Q17"
         ]
       },
       {
@@ -925,11 +948,10 @@
           "training_length"
         ],
         "missing": [
-          "hyperparameter_search",
-          "normalization_basis"
+          "hyperparameter_search"
         ],
         "gap_questions": [
-          "Q12"
+          "Q16"
         ]
       },
       {
@@ -948,7 +970,10 @@
           "subset_use"
         ],
         "gap_questions": [
-          "Q03"
+          "Q03",
+          "Q11",
+          "Q12",
+          "Q13"
         ]
       },
       {
@@ -970,7 +995,8 @@
           "Q04",
           "Q07",
           "Q08",
-          "Q11"
+          "Q14",
+          "Q15"
         ]
       },
       {
@@ -993,7 +1019,7 @@
     "counts": {
       "total": 37,
       "present": 18,
-      "missing": 18
+      "missing": 16
     }
   },
   "verification": [
@@ -1014,8 +1040,8 @@
     },
     {
       "check": "gaps_have_questions",
-      "status": "fail",
-      "detail": "18 missing item(s), 14 question(s)"
+      "status": "pass",
+      "detail": "All 16 applicable material gaps have author questions"
     },
     {
       "check": "artifacts_present_and_readable",
@@ -1025,7 +1051,7 @@
     {
       "check": "status_honest",
       "status": "pass",
-      "detail": "status=completed_with_open_questions; 18 missing item(s), 1 conflict(s)"
+      "detail": "status=completed_with_open_questions; 16 missing item(s), 1 conflict(s)"
     },
     {
       "check": "six_element_coverage",
@@ -1043,15 +1069,15 @@
       "path": "methods_experiments_section.md",
       "type": "manuscript",
       "editable": true,
-      "sha256": "30efb9441b61c79b99d6e471a966115b833e7f5572407cb09da219865eb119aa",
-      "bytes": 4868
+      "sha256": "325d36ad71c59e1bf9ef0ff23ad4815fae6f18a5d9a723439b842ede3c84eefb",
+      "bytes": 5220
     },
     {
       "path": "parameter_and_checklist_tables.md",
       "type": "tables",
       "editable": true,
-      "sha256": "d9025b55fd1319d13ca6bb732d65da920bbaa0e13b6932dad0ed70b04265a58b",
-      "bytes": 7842
+      "sha256": "d28b20e21d8ba9067d41c5cfabe992471f2f711ceb8de44f6a009292ef01bbe4",
+      "bytes": 8277
     },
     {
       "path": "facts.json",
@@ -1064,36 +1090,36 @@
       "path": "analysis.json",
       "type": "analysis",
       "editable": false,
-      "sha256": "4f9a0f550a51c74e0d2643b2096a0a16972a98eb0b6b0b1c47701a0a42023571",
-      "bytes": 18182
+      "sha256": "0466c7111539ed66e747c552170d78ad7690e28c6b388322c43d8363fc66a8b0",
+      "bytes": 19140
     },
     {
       "path": "audit.json",
       "type": "audit",
       "editable": false,
-      "sha256": "099e39b3fcb472e6339911e21743ad364ef8d4f2e1eb67fc16a353cca0156e59",
-      "bytes": 10625
+      "sha256": "d2b002e25480cfad76218bce28462ffa55281ba6a11b3e71b347379861ef6206",
+      "bytes": 10621
     },
     {
       "path": "methods_experiments_section.html",
       "type": "rendered_preview",
       "editable": false,
-      "sha256": "feeb692a923f62c0fbf9ebffa9971a023ade414b3e5da0bebeafae5b9e2424da",
-      "bytes": 7765
+      "sha256": "4785ecb9a5587b435f78549b4151489f062a87416c146f554b367c1c26b90496",
+      "bytes": 8334
     },
     {
       "path": "methods_experiments_section.clean.md",
       "type": "clean_copy",
       "editable": true,
-      "sha256": "fb7767fd161cd0ac5ac6eb32121fc86f171f2d67c4543ea135a4671975548cc3",
-      "bytes": 10527
+      "sha256": "f2aacd35a97ba030be65914178b5d07e9d7e5e0c6f13f8adf0231eee5958346c",
+      "bytes": 10931
     },
     {
       "path": "marker_legend.md",
       "type": "marker_legend",
       "editable": true,
-      "sha256": "a4d96fd362eb01f817ab068c5aa364ff72a1b0efb5adb86bd7309e026251aa2c",
-      "bytes": 5217
+      "sha256": "78b1a034687bad507f263d020ca48f0cfd23098a34f7b836c9b74e0116c9f9a0",
+      "bytes": 5743
     }
   ],
   "inputs": [
@@ -1148,17 +1174,17 @@
   "render_notes": [
     "PDF preview unavailable in this image; the HTML preview renders the same content in a browser and can be printed to PDF"
   ],
-  "generated_at": "2026-12-02T19:07:37+0800",
+  "generated_at": "2026-12-02T20:37:25+0800",
   "generator": {
     "skill": "methods-experiments-writer",
-    "skill_version": "1.4.11"
+    "skill_version": "1.4.15"
   },
-  "section_markdown": "<!-- 初稿：由 mx_prepare.py 依据材料生成。请核对题面和审计结果，保留有效的来源及确认标记，完成后删除本行。 -->\n\n## 方法与实验\n\n### 1 方法流程\n\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\n\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\n\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\n\n### 2 实验设置\n\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\n- 随机种子: 42 [F009]\n- 重复次数：材料中未给出【待作者确认】[Q02]。\n\n### 3 参数\n\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\n\n| 名称 | 取值 | 来源 |\n| --- | --- | --- |\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\n\n### 4 数据集与划分\n- 样本数 (train): 9600 [F018]\n- 样本数 (val): 1200 [F019]\n- 样本数 (test): 1200 [F020]\n- 样本数 (total): 12000 [F057]\nChnSentiCorp [F010]。\n数据集版本：材料中未给出【待作者确认】[Q03]。\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\n### 5 对照实验与结果\n\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\n统计方式：材料中未给出【待作者确认】[Q04]。\n\n`materials/results.csv.txt`:\n\n| 方法 | accuracy | f1 |\n| --- | --- | --- |\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\n\n日志记录的指标（已报告条目）：\n\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\n\n### 6 可复现性与限制\n\n复现清单：\n\n- [x] 代码版本: 3f9c2ab [F017]\n- [x] 环境文件: `materials/requirements.txt` [F031]\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\n- [ ] 数据来源: 【待作者确认】[Q05]\n\n限制与失效场景：\n\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\n- 限制条件：材料中未给出【待作者确认】[Q06]。\n\n### 7 待作者确认事项\n\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- [Q03] 请确认数据集版本或下载日期。\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\n- [Q06] 请确认方法的已知失效场景与适用范围。\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- [Q11] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- [Q12] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- [Q13] 请给出统计分析、绘图与评测所用软件及其版本。\n- [Q14] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n\n",
-  "parameter_table": "## 参数表（脚本由材料生成）\n\n| 参数 | 取值 | 单位 | 作用对象 | 来源 |\n| --- | --- | --- | --- | --- |\n| batch_size | 64 | samples | train | F006 materials/config.yaml:8 |\n| dataset | ChnSentiCorp |  | - | F056 materials/data_notes.md:3 |\n| dataset | ChnSentiCorp |  | data | F010 materials/config.yaml:13 |\n| dropout | 0.5 | - | model | F003 materials/config.yaml:4 |\n| epochs | 20 | epochs | train | F007 materials/config.yaml:9 |\n| hidden_size | 256 |  | model | F002 materials/config.yaml:3 |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | - | F025 materials/train.py:8 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.0005 | - | cli | F014 materials/train.log.txt:1 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | train | F005 materials/config.yaml:7 (C01) |\n| num_samples | 1200 |  | test | F020 materials/train.log.txt:4 |\n| num_samples | 12000 |  | total | F057 materials/data_notes.md:3 |\n| num_samples | 9600 |  | train | F018 materials/train.log.txt:4 |\n| num_samples | 1200 |  | val | F019 materials/train.log.txt:4 |\n| numpy_version | 1.26.4 |  | numpy | F032 materials/requirements.txt:2 |\n| optimizer | AdamW |  | code | F028 materials/train.py:12 |\n| optimizer | AdamW |  | train | F004 materials/config.yaml:6 |\n| seed | 42 |  | code | F026 materials/train.py:10 (+1) |\n| seed | 42 |  | train | F009 materials/config.yaml:11 |\n| split_ratio | 8:1:1 |  | - | F061 materials/data_notes.md:5 |\n| test_split | 0.1 |  | data | F012 materials/config.yaml:15 |\n| torch_version | 2.1.0 |  | torch | F030 materials/requirements.txt:1 |\n| val_split | 0.1 |  | data | F011 materials/config.yaml:14 |\n| weight_decay | 0.01 | - | - | F029 materials/train.py:12 |\n| weight_decay | 0.01 | - | train | F008 materials/config.yaml:10 |\n| hyperparameter_search | 【待作者确认】 |  |  | 缺失 |\n| normalization_basis | 【待作者确认】 |  |  | 缺失 |\n\n## 六类要素覆盖检查\n\n| 检查项 | 状态 | 依据 | 标准 |\n| --- | --- | --- | --- |\n| steps.run_command | 已有 | F013 | NeurIPS 6; Papers-with-Code README |\n| steps.entry_code | 已有 | code-files | - |\n| setup.hardware | 已有 | F016, F015 | NeurIPS 8; Pineau infrastructure; ACL C1 |\n| setup.software_versions | 已有 | F030, F033 | NeurIPS 6; Pineau code dependencies; ACS simulation |\n| setup.random_seed | 已有 | F009, F026, F027 | Pineau; ACS simulation Rule 6 |\n| setup.repeats | 缺失 【待作者确认】 | - | ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2 |\n| parameters.optimizer | 已有 | F004, F028 | - |\n| parameters.learning_rate | 已有 | F005, F014, F025 | - |\n| parameters.batch_size | 已有 | F006 | - |\n| parameters.training_length | 已有 | F007 | - |\n| parameters.simulation_settings | n/a | - | - |\n| data.dataset_name | 已有 | F010, F056 | - |\n| data.dataset_version | 缺失 【待作者确认】 | - | Pineau; ACS ML access date |\n| data.dataset_size | 已有 | F018, F019, F020, F057, F035 | - |\n| data.split | 已有 | F012, F011 | NeurIPS 6; Pineau; ACS ML |\n| data.preprocessing | 已有 | F060 | Pineau; REFORMS 4a-4c |\n| controls.baseline | 已有 | F052, F063 | DOME 4b; ACS ML |\n| controls.metric | 已有 | F036, F021, F022, F023 | - |\n| controls.same_budget | 已有 | F066 | Pineau hyper-parameters; REFORMS 5f |\n| controls.statistics | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 7/10; REFORMS 7b-7c |\n| repro.code_version | 已有 | F017 | NeurIPS 5; ACS simulation |\n| repro.environment_file | 已有 | F031 | Papers-with-Code; ACS simulation Rule 3 |\n| repro.data_access | 缺失 【待作者确认】 | - | NeurIPS 5/12; Nature data availability |\n| repro.limitations | 缺失 【待作者确认】 | - | NeurIPS 16; ARRIVE |\n| controls.tuning_budget | 缺失 【待作者确认】 | - | - |\n| controls.ablation_list | 缺失 【待作者确认】 | - | - |\n| setup.per_run_variance | 缺失 【待作者确认】 | - | - |\n| setup.compute_budget | 缺失 【待作者确认】 | - | NeurIPS 8; Pineau; ACL C1 |\n| setup.instrument | 缺失 【待作者确认】 | - | MIQE 4; ACS electrochemistry |\n| data.exclusion | 缺失 【待作者确认】 | - | Pineau; ARRIVE 3; ACS ML |\n| data.leakage | 缺失 【待作者确认】 | - | REFORMS 6; ACS ML |\n| data.subset_use | 缺失 【待作者确认】 | - | ACS Energy Lett Q3 |\n| controls.effect_size | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 10b |\n| controls.ablation | 缺失 【待作者确认】 | - | ACS Energy Lett Q4; CONSORT 21d |\n| parameters.hyperparameter_search | 缺失 【待作者确认】 | - | NeurIPS 6; Pineau; REFORMS 5e |\n| parameters.normalization_basis | 缺失 【待作者确认】 | - | ACS electrochemistry; Sun 2021 |\n| setup.analysis_software | 缺失 【待作者确认】 | - | Nature data analysis; ACL C4 |\n\n## 复现清单\n\n- [x] steps.run_command (NeurIPS 6; Papers-with-Code README): F013\n- [x] setup.hardware (NeurIPS 8; Pineau infrastructure; ACL C1): F016, F015\n- [x] setup.software_versions (NeurIPS 6; Pineau code dependencies; ACS simulation): F030, F033\n- [x] setup.random_seed (Pineau; ACS simulation Rule 6): F009, F026, F027\n- [ ] setup.repeats (ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2): 【待作者确认】\n- [ ] data.dataset_version (Pineau; ACS ML access date): 【待作者确认】\n- [x] repro.code_version (NeurIPS 5; ACS simulation): F017\n- [x] repro.environment_file (Papers-with-Code; ACS simulation Rule 3): F031\n- [ ] repro.data_access (NeurIPS 5/12; Nature data availability): 【待作者确认】\n- [ ] repro.limitations (NeurIPS 16; ARRIVE): 【待作者确认】\n- [ ] setup.per_run_variance: 【待作者确认】\n- [ ] setup.compute_budget (NeurIPS 8; Pineau; ACL C1): 【待作者确认】\n- [ ] setup.instrument (MIQE 4; ACS electrochemistry): 【待作者确认】\n- [ ] setup.analysis_software (Nature data analysis; ACL C4): 【待作者确认】\n\n## 待作者确认的问题\n\n- **Q01** (high, conflict C01): 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- **Q02** (high, missing setup.repeats): 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- **Q03** (high, missing data.dataset_version): 请确认数据集版本或下载日期。\n- **Q04** (medium, missing controls.statistics): 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- **Q05** (medium, missing repro.data_access): 请提供数据获取方式（链接、DOI 或申请途径）。\n- **Q06** (medium, missing repro.limitations): 请确认方法的已知失效场景与适用范围。\n- **Q07** (medium, missing controls.tuning_budget): 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- **Q08** (medium, missing controls.ablation_list): 请列出消融实验中去掉或替换的组件及对应结果。\n- **Q09** (high, missing setup.per_run_variance): 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- **Q10** (high, missing setup.compute_budget): 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- **Q11** (medium, missing controls.ablation): 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- **Q12** (high, missing parameters.hyperparameter_search): 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- **Q13** (high, missing setup.analysis_software): 请给出统计分析、绘图与评测所用软件及其版本。\n- **Q14** (medium, author-note F067): 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n",
+  "section_markdown": "## 方法与实验\r\n\r\n### 1 方法流程\r\n\r\n按实验记录，操作步骤如下（原文引用，单位与数值未改动）：\r\n\r\n1. 数据集：ChnSentiCorp 情感二分类，共 12000 条评论 [F058]。\r\n2. 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F059]。\r\n3. 划分：按 8:1:1 随机划分训练/验证/测试集 [F062]。\r\n4. 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数 [F065]。\r\n\r\n实验运行命令为 `python train.py --config config.yaml --lr 0.0005` [F013]。\r\n\r\n### 2 实验设置\r\n\r\n- 硬件： NVIDIA A100-SXM4-40GB [F015]；NVIDIA A100-SXM4 [F016]\r\n- 软件环境： torch 2.1.0 [F030]，numpy 1.26.4 [F032]，jieba 0.42.1 [F033]\r\n- 随机种子: 42 [F009]\r\n- 重复次数：材料中未给出【待作者确认】[Q02]。\r\n\r\n### 3 参数\r\n\r\n- 学习率在 config.yaml 中为 0.001 [F005]，在 train.log.txt 中为 0.0005 [F014]【材料冲突，待作者确认】(C01)。\r\n\r\n| 名称 | 取值 | 来源 |\r\n| --- | --- | --- |\r\n| 模型 | TextCNN [F001] | `materials/config.yaml:2` |\r\n| 优化器 | AdamW [F004] | `materials/config.yaml:6` |\r\n| 优化器 | AdamW [F028] | `materials/train.py:12` |\r\n| 批大小 | 64 [F006] | `materials/config.yaml:8` |\r\n| 训练轮数 | 20 [F007] | `materials/config.yaml:9` |\r\n| 权重衰减 | 0.01 [F008] | `materials/config.yaml:10` |\r\n| 权重衰减 | 0.01 [F029] | `materials/train.py:12` |\r\n| dropout | 0.5 [F003] | `materials/config.yaml:4` |\r\n| 隐藏维度 | 256 [F002] | `materials/config.yaml:3` |\r\n\r\n### 4 数据集与划分\r\n- 样本数 (train): 9600 [F018]\r\n- 样本数 (val): 1200 [F019]\r\n- 样本数 (test): 1200 [F020]\r\n- 样本数 (total): 12000 [F057]\r\nChnSentiCorp [F010]。\r\n数据集版本：材料中未给出【待作者确认】[Q03]。\r\n划分比例 8:1:1 [F061]；验证集比例 0.1 [F011]；测试集比例 0.1 [F012]；总样本 12000 [F057]；训练集 9600 [F018]；验证集 1200 [F019]；测试集 1200 [F020]。\r\n- 预处理：使用 jieba 分词，去除重复样本，最大长度截断为 128 [F060]。\r\n### 5 对照实验与结果\r\n\r\n基线: BERT-base; BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F052, F063]\r\n- 基线：BiLSTM 与 BERT-base 微调，使用相同的训练轮数。 [F066]\r\n统计方式：材料中未给出【待作者确认】[Q04]。\r\n\r\n`materials/results.csv.txt`:\r\n\r\n| 方法 | accuracy | f1 |\r\n| --- | --- | --- |\r\n| `TextCNN (ours)` [F040] | 0.905 [F041] | 0.901 [F042] |\r\n| `BiLSTM` [F046] | 0.884 [F047] | 0.879 [F048] |\r\n| `BERT-base` [F053] | 0.931 [F054] | 0.929 [F055] |\r\n- 各指标最优: accuracy 0.931 [F054]; f1 0.929 [F055]（表内其余行为对比方法）。\r\n\r\n日志记录的指标（已报告条目）：\r\n\r\n- val_acc = 0.912 [F021] (`materials/train.log.txt:5`)\r\n- val_loss = 0.241 [F022] (`materials/train.log.txt:5`)\r\n- test_acc = 0.905 [F023] (`materials/train.log.txt:6`)\r\n- test_f1 = 0.901 [F024] (`materials/train.log.txt:6`)\r\n\r\n### 6 可复现性与限制\r\n\r\n复现清单：\r\n\r\n- [x] 代码版本: 3f9c2ab [F017]\r\n- [x] 环境文件: `materials/requirements.txt` [F031]\r\n- [x] 运行命令: `python train.py --config config.yaml --lr 0.0005` [F013]\r\n- [ ] 数据来源: 【待作者确认】[Q05]\r\n\r\n限制与失效场景：\r\n\r\n- 现有材料记录的数据集为 ChnSentiCorp [F010]。其他数据或领域的评估情况需另有材料支持。\r\n- 限制条件：材料中未给出【待作者确认】[Q06]。\r\n\r\n### 7 待作者确认事项\r\n\r\n- [Q01] 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\r\n- [Q02] 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\r\n- [Q03] 请确认数据集版本或下载日期。\r\n- [Q04] 请确认统计方式（均值±标准差、重复次数、显著性检验）。\r\n- [Q05] 请提供数据获取方式（链接、DOI 或申请途径）。\r\n- [Q06] 请确认方法的已知失效场景与适用范围。\r\n- [Q07] 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\r\n- [Q08] 请列出消融实验中去掉或替换的组件及对应结果。\r\n- [Q09] 请确认报告的是单次运行结果还是多次运行的均值与方差。\r\n- [Q10] 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\r\n- [Q11] 请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。\r\n- [Q12] 请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。\r\n- [Q13] 请说明使用的是公开数据集的哪个子集或版本，以及为什么。\r\n- [Q14] 请给出效应量与置信区间（不只是均值±标准差）。\r\n- [Q15] 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\r\n- [Q16] 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\r\n- [Q17] 请给出统计分析、绘图与评测所用软件及其版本。\r\n- [Q18] 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\r\n\r\n",
+  "parameter_table": "## 参数表（脚本由材料生成）\n\n| 参数 | 取值 | 单位 | 作用对象 | 来源 |\n| --- | --- | --- | --- | --- |\n| batch_size | 64 | samples | train | F006 materials/config.yaml:8 |\n| dataset | ChnSentiCorp |  | - | F056 materials/data_notes.md:3 |\n| dataset | ChnSentiCorp |  | data | F010 materials/config.yaml:13 |\n| dropout | 0.5 | - | model | F003 materials/config.yaml:4 |\n| epochs | 20 | epochs | train | F007 materials/config.yaml:9 |\n| hidden_size | 256 |  | model | F002 materials/config.yaml:3 |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | - | F025 materials/train.py:8 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.0005 | - | cli | F014 materials/train.log.txt:1 (C01) |\n| learning_rate | 【材料冲突，待作者确认】 0.001 | - | train | F005 materials/config.yaml:7 (C01) |\n| num_samples | 1200 |  | test | F020 materials/train.log.txt:4 |\n| num_samples | 12000 |  | total | F057 materials/data_notes.md:3 |\n| num_samples | 9600 |  | train | F018 materials/train.log.txt:4 |\n| num_samples | 1200 |  | val | F019 materials/train.log.txt:4 |\n| numpy_version | 1.26.4 |  | numpy | F032 materials/requirements.txt:2 |\n| optimizer | AdamW |  | code | F028 materials/train.py:12 |\n| optimizer | AdamW |  | train | F004 materials/config.yaml:6 |\n| seed | 42 |  | code | F026 materials/train.py:10 (+1) |\n| seed | 42 |  | train | F009 materials/config.yaml:11 |\n| split_ratio | 8:1:1 |  | - | F061 materials/data_notes.md:5 |\n| test_split | 0.1 |  | data | F012 materials/config.yaml:15 |\n| torch_version | 2.1.0 |  | torch | F030 materials/requirements.txt:1 |\n| val_split | 0.1 |  | data | F011 materials/config.yaml:14 |\n| weight_decay | 0.01 | - | - | F029 materials/train.py:12 |\n| weight_decay | 0.01 | - | train | F008 materials/config.yaml:10 |\n| hyperparameter_search | 【待作者确认】 |  |  | 缺失 |\n\n## 六类要素覆盖检查\n\n| 检查项 | 状态 | 依据 | 标准 |\n| --- | --- | --- | --- |\n| steps.run_command | 已有 | F013 | NeurIPS 6; Papers-with-Code README |\n| steps.entry_code | 已有 | code-files | - |\n| setup.hardware | 已有 | F016, F015 | NeurIPS 8; Pineau infrastructure; ACL C1 |\n| setup.software_versions | 已有 | F030, F033 | NeurIPS 6; Pineau code dependencies; ACS simulation |\n| setup.random_seed | 已有 | F009, F026, F027 | Pineau; ACS simulation Rule 6 |\n| setup.repeats | 缺失 【待作者确认】 | - | ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2 |\n| parameters.optimizer | 已有 | F004, F028 | - |\n| parameters.learning_rate | 已有 | F005, F014, F025 | - |\n| parameters.batch_size | 已有 | F006 | - |\n| parameters.training_length | 已有 | F007 | - |\n| parameters.simulation_settings | n/a | - | - |\n| data.dataset_name | 已有 | F010, F056 | - |\n| data.dataset_version | 缺失 【待作者确认】 | - | Pineau; ACS ML access date |\n| data.dataset_size | 已有 | F018, F019, F020, F057, F035 | - |\n| data.split | 已有 | F012, F011 | NeurIPS 6; Pineau; ACS ML |\n| data.preprocessing | 已有 | F060 | Pineau; REFORMS 4a-4c |\n| controls.baseline | 已有 | F052, F063 | DOME 4b; ACS ML |\n| controls.metric | 已有 | F036, F021, F022, F023 | - |\n| controls.same_budget | 已有 | F066 | Pineau hyper-parameters; REFORMS 5f |\n| controls.statistics | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 7/10; REFORMS 7b-7c |\n| repro.code_version | 已有 | F017 | NeurIPS 5; ACS simulation |\n| repro.environment_file | 已有 | F031 | Papers-with-Code; ACS simulation Rule 3 |\n| repro.data_access | 缺失 【待作者确认】 | - | NeurIPS 5/12; Nature data availability |\n| repro.limitations | 缺失 【待作者确认】 | - | NeurIPS 16; ARRIVE |\n| controls.tuning_budget | 缺失 【待作者确认】 | - | - |\n| controls.ablation_list | 缺失 【待作者确认】 | - | - |\n| setup.per_run_variance | 缺失 【待作者确认】 | - | - |\n| setup.compute_budget | 缺失 【待作者确认】 | - | NeurIPS 8; Pineau; ACL C1 |\n| setup.instrument | n/a | - | MIQE 4; ACS electrochemistry |\n| data.exclusion | 缺失 【待作者确认】 | - | Pineau; ARRIVE 3; ACS ML |\n| data.leakage | 缺失 【待作者确认】 | - | REFORMS 6; ACS ML |\n| data.subset_use | 缺失 【待作者确认】 | - | ACS Energy Lett Q3 |\n| controls.effect_size | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 10b |\n| controls.ablation | 缺失 【待作者确认】 | - | ACS Energy Lett Q4; CONSORT 21d |\n| parameters.hyperparameter_search | 缺失 【待作者确认】 | - | NeurIPS 6; Pineau; REFORMS 5e |\n| parameters.normalization_basis | n/a | - | ACS electrochemistry; Sun 2021 |\n| setup.analysis_software | 缺失 【待作者确认】 | - | Nature data analysis; ACL C4 |\n\n## 复现清单\n\n- [x] steps.run_command (NeurIPS 6; Papers-with-Code README): F013\n- [x] setup.hardware (NeurIPS 8; Pineau infrastructure; ACL C1): F016, F015\n- [x] setup.software_versions (NeurIPS 6; Pineau code dependencies; ACS simulation): F030, F033\n- [x] setup.random_seed (Pineau; ACS simulation Rule 6): F009, F026, F027\n- [ ] setup.repeats (ACL C3; Pineau; Comm Biol 1c; ACS Energy Lett Q2): 【待作者确认】\n- [ ] data.dataset_version (Pineau; ACS ML access date): 【待作者确认】\n- [x] repro.code_version (NeurIPS 5; ACS simulation): F017\n- [x] repro.environment_file (Papers-with-Code; ACS simulation Rule 3): F031\n- [ ] repro.data_access (NeurIPS 5/12; Nature data availability): 【待作者确认】\n- [ ] repro.limitations (NeurIPS 16; ARRIVE): 【待作者确认】\n- [ ] setup.per_run_variance: 【待作者确认】\n- [ ] setup.compute_budget (NeurIPS 8; Pineau; ACL C1): 【待作者确认】\n- [ ] setup.instrument (MIQE 4; ACS electrochemistry): 【待作者确认】\n- [ ] setup.analysis_software (Nature data analysis; ACL C4): 【待作者确认】\n\n## 待作者确认的问题\n\n- **Q01** (high, conflict C01): 参数 learning_rate 在材料中取值不一致：0.001 (materials/config.yaml:7, materials/train.py:8); 0.0005 (materials/train.log.txt:1)。正文应以哪个为准？\n- **Q02** (high, missing setup.repeats): 请确认每个设置重复运行的次数，以及报告的是单次还是均值。\n- **Q03** (high, missing data.dataset_version): 请确认数据集版本或下载日期。\n- **Q04** (medium, missing controls.statistics): 请确认统计方式（均值±标准差、重复次数、显著性检验）。\n- **Q05** (medium, missing repro.data_access): 请提供数据获取方式（链接、DOI 或申请途径）。\n- **Q06** (medium, missing repro.limitations): 请确认方法的已知失效场景与适用范围。\n- **Q07** (medium, missing controls.tuning_budget): 请确认超参数搜索空间、搜索次数，以及最终取值是如何选定的。\n- **Q08** (medium, missing controls.ablation_list): 请列出消融实验中去掉或替换的组件及对应结果。\n- **Q09** (high, missing setup.per_run_variance): 请确认报告的是单次运行结果还是多次运行的均值与方差。\n- **Q10** (high, missing setup.compute_budget): 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。\n- **Q11** (high, missing data.exclusion): 请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。\n- **Q12** (high, missing data.leakage): 请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。\n- **Q13** (high, missing data.subset_use): 请说明使用的是公开数据集的哪个子集或版本，以及为什么。\n- **Q14** (medium, missing controls.effect_size): 请给出效应量与置信区间（不只是均值±标准差）。\n- **Q15** (medium, missing controls.ablation): 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。\n- **Q16** (high, missing parameters.hyperparameter_search): 请给出超参数搜索空间、搜索次数与最终取值的选择方法。\n- **Q17** (high, missing setup.analysis_software): 请给出统计分析、绘图与评测所用软件及其版本。\n- **Q18** (medium, author-note F067): 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。\n",
   "source_map": {
     "number_trace": [
       {
-        "draft_line": 9,
+        "draft_line": 7,
         "text": "12000",
         "status": "supported",
         "fact": "F058",
@@ -1166,7 +1192,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 10,
+        "draft_line": 8,
         "text": "128",
         "status": "supported",
         "fact": "F059",
@@ -1174,7 +1200,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "8",
         "status": "supported",
         "fact": "F062",
@@ -1182,7 +1208,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "1",
         "status": "supported",
         "fact": "F062",
@@ -1190,7 +1216,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 11,
+        "draft_line": 9,
         "text": "1",
         "status": "supported",
         "fact": "F062",
@@ -1198,7 +1224,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "2.1.0",
         "status": "supported",
         "fact": "F030",
@@ -1206,7 +1232,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "1.26.4",
         "status": "supported",
         "fact": "F032",
@@ -1214,7 +1240,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 19,
+        "draft_line": 17,
         "text": "0.42.1",
         "status": "supported",
         "fact": "F033",
@@ -1222,7 +1248,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 20,
+        "draft_line": 18,
         "text": "42",
         "status": "supported",
         "fact": "F009",
@@ -1230,7 +1256,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 25,
+        "draft_line": 23,
         "text": "0.001",
         "status": "supported",
         "fact": "F005",
@@ -1238,7 +1264,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 25,
+        "draft_line": 23,
         "text": "0.0005",
         "status": "supported",
         "fact": "F014",
@@ -1246,7 +1272,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 32,
+        "draft_line": 30,
         "text": "64",
         "status": "supported",
         "fact": "F006",
@@ -1254,7 +1280,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 33,
+        "draft_line": 31,
         "text": "20",
         "status": "supported",
         "fact": "F007",
@@ -1262,7 +1288,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 34,
+        "draft_line": 32,
         "text": "0.01",
         "status": "supported",
         "fact": "F008",
@@ -1270,7 +1296,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 35,
+        "draft_line": 33,
         "text": "0.01",
         "status": "supported",
         "fact": "F029",
@@ -1278,7 +1304,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 36,
+        "draft_line": 34,
         "text": "0.5",
         "status": "supported",
         "fact": "F003",
@@ -1286,7 +1312,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 37,
+        "draft_line": 35,
         "text": "256",
         "status": "supported",
         "fact": "F002",
@@ -1294,7 +1320,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 40,
+        "draft_line": 38,
         "text": "9600",
         "status": "supported",
         "fact": "F018",
@@ -1302,7 +1328,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 41,
+        "draft_line": 39,
         "text": "1200",
         "status": "supported",
         "fact": "F019",
@@ -1310,7 +1336,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 42,
+        "draft_line": 40,
         "text": "1200",
         "status": "supported",
         "fact": "F020",
@@ -1318,7 +1344,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 43,
+        "draft_line": 41,
         "text": "12000",
         "status": "supported",
         "fact": "F057",
@@ -1326,7 +1352,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "8",
         "status": "supported",
         "fact": "F061",
@@ -1334,7 +1360,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1",
         "status": "supported",
         "fact": "F061",
@@ -1342,7 +1368,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1",
         "status": "supported",
         "fact": "F061",
@@ -1350,7 +1376,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "0.1",
         "status": "supported",
         "fact": "F011",
@@ -1358,7 +1384,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "0.1",
         "status": "supported",
         "fact": "F012",
@@ -1366,7 +1392,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "12000",
         "status": "supported",
         "fact": "F057",
@@ -1374,7 +1400,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "9600",
         "status": "supported",
         "fact": "F018",
@@ -1382,7 +1408,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1200",
         "status": "supported",
         "fact": "F019",
@@ -1390,7 +1416,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 46,
+        "draft_line": 44,
         "text": "1200",
         "status": "supported",
         "fact": "F020",
@@ -1398,7 +1424,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 47,
+        "draft_line": 45,
         "text": "128",
         "status": "supported",
         "fact": "F060",
@@ -1406,7 +1432,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 58,
+        "draft_line": 56,
         "text": "0.905",
         "status": "supported",
         "fact": "F041",
@@ -1414,7 +1440,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 58,
+        "draft_line": 56,
         "text": "0.901",
         "status": "supported",
         "fact": "F042",
@@ -1422,7 +1448,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 59,
+        "draft_line": 57,
         "text": "0.884",
         "status": "supported",
         "fact": "F047",
@@ -1430,7 +1456,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 59,
+        "draft_line": 57,
         "text": "0.879",
         "status": "supported",
         "fact": "F048",
@@ -1438,7 +1464,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 60,
+        "draft_line": 58,
         "text": "0.931",
         "status": "supported",
         "fact": "F054",
@@ -1446,7 +1472,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 60,
+        "draft_line": 58,
         "text": "0.929",
         "status": "supported",
         "fact": "F055",
@@ -1454,7 +1480,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 61,
+        "draft_line": 59,
         "text": "0.931",
         "status": "supported",
         "fact": "F054",
@@ -1462,7 +1488,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 61,
+        "draft_line": 59,
         "text": "0.929",
         "status": "supported",
         "fact": "F055",
@@ -1470,7 +1496,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 65,
+        "draft_line": 63,
         "text": "0.912",
         "status": "supported",
         "fact": "F021",
@@ -1478,7 +1504,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 66,
+        "draft_line": 64,
         "text": "0.241",
         "status": "supported",
         "fact": "F022",
@@ -1486,7 +1512,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 67,
+        "draft_line": 65,
         "text": "0.905",
         "status": "supported",
         "fact": "F023",
@@ -1494,7 +1520,7 @@
         "draft_file": "draft.md"
       },
       {
-        "draft_line": 68,
+        "draft_line": 66,
         "text": "0.901",
         "status": "supported",
         "fact": "F024",
@@ -1922,26 +1948,54 @@
     {
       "id": "Q11",
       "type": "missing",
+      "ref": "data.exclusion",
+      "priority": "high",
+      "question": "请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。"
+    },
+    {
+      "id": "Q12",
+      "type": "missing",
+      "ref": "data.leakage",
+      "priority": "high",
+      "question": "请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。"
+    },
+    {
+      "id": "Q13",
+      "type": "missing",
+      "ref": "data.subset_use",
+      "priority": "high",
+      "question": "请说明使用的是公开数据集的哪个子集或版本，以及为什么。"
+    },
+    {
+      "id": "Q14",
+      "type": "missing",
+      "ref": "controls.effect_size",
+      "priority": "medium",
+      "question": "请给出效应量与置信区间（不只是均值±标准差）。"
+    },
+    {
+      "id": "Q15",
+      "type": "missing",
       "ref": "controls.ablation",
       "priority": "medium",
       "question": "请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。"
     },
     {
-      "id": "Q12",
+      "id": "Q16",
       "type": "missing",
       "ref": "parameters.hyperparameter_search",
       "priority": "high",
       "question": "请给出超参数搜索空间、搜索次数与最终取值的选择方法。"
     },
     {
-      "id": "Q13",
+      "id": "Q17",
       "type": "missing",
       "ref": "setup.analysis_software",
       "priority": "high",
       "question": "请给出统计分析、绘图与评测所用软件及其版本。"
     },
     {
-      "id": "Q14",
+      "id": "Q18",
       "type": "author-note",
       "ref": "F067",
       "priority": "medium",

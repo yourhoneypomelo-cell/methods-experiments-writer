@@ -179,6 +179,15 @@ AUTHOR_DENIAL_RE = re.compile(
     r"\b(?:cannot|does not|do not) support(?:\s+(?:an?|the)\s+(?:split|improvement)(?:\s+of)?)?)"
     r"\s*[:：]?\s*[“‘\"'`「『]?\s*$", re.I,
 )
+AUTHOR_TENTATIVE_BEFORE_RE = re.compile(
+    r"是否|(?:无法|不能|尚未)(?:核实|确认|证实)|\b(?:whether|(?:may|might) (?:have|be)|"
+    r"(?:could not|cannot) (?:verify|confirm))\b", re.I,
+)
+AUTHOR_TENTATIVE_AFTER_RE = re.compile(
+    r"^\s*[(（]?\s*(?:是否(?:属实|准确|适用|有(?:独立|材料)依据)|"
+    r"(?:尚|仍)?(?:待核实|待验证|未经独立(?:核实|证实|验证))|"
+    r"\b(?:is|remains) (?:unverified|unconfirmed)\b)", re.I,
+)
 AUTHOR_CLAUSE_BOUNDARY_RE = re.compile(
     r"[,，、”’」』]|\b(?:and|but|however|whereas)\b|但是?|而(?:且)?|以及|同时"
     r"|并(?=且|实际|报告|汇报|统计|计算|采用|使用|记录|提供|得出|评估)", re.I,
@@ -188,10 +197,13 @@ AUTHOR_QUOTE_RE = re.compile(r'“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"
 
 def author_value_status(entry, line, start, end, findings):
     left, right = claim_span(line, start, end)
-    for marker in CONFIRM_RE.finditer(line, left, right):
-        between = line[marker.end():start] if marker.end() <= start else line[end:marker.start()]
-        if not AUTHOR_CLAUSE_BOUNDARY_RE.search(CITE_RE.sub("", between)):
-            return "marked-for-confirmation"
+    # Preserve a marked, explicitly cited author value as an editorial record. A number found
+    # only by searching the original is a manuscript assertion unless the wording qualifies it.
+    if entry.get("fact") in entry.get("cited", ()):
+        for marker in CONFIRM_RE.finditer(line, left, right):
+            between = line[marker.end():start] if marker.end() <= start else line[end:marker.start()]
+            if not AUTHOR_CLAUSE_BOUNDARY_RE.search(CITE_RE.sub("", between)):
+                return "marked-for-confirmation"
     for quoted in AUTHOR_QUOTE_RE.finditer(line):
         if quoted.start() < start < quoted.end():
             intro = line[:quoted.start()].rstrip(" \t,:：，")
@@ -203,6 +215,11 @@ def author_value_status(entry, line, start, end, findings):
     prefix = re.sub(r"\d+\s*[:：]\s*$", "", prefix)
     if AUTHOR_DENIAL_RE.search(prefix):
         return "marked-for-confirmation"
+    suffix = AUTHOR_CLAUSE_BOUNDARY_RE.split(CITE_RE.sub("", line[end:right]), maxsplit=1)[0]
+    suffix = re.sub(r"^(?:\s*[:：]\s*\d+)+", "", suffix)
+    if (AUTHOR_TENTATIVE_BEFORE_RE.search(CONFIRM_RE.sub("", prefix))
+            or AUTHOR_TENTATIVE_AFTER_RE.match(QREF_RE.sub("", CONFIRM_RE.sub("", suffix)))):
+        return "marked-for-confirmation"
     attribution = AUTHOR_ATTRIBUTION_RE.search(prefix)
     if attribution:
         between = prefix[attribution.end():].lstrip(" :：\t“‘\"'`「『")
@@ -210,7 +227,7 @@ def author_value_status(entry, line, start, end, findings):
             return "marked-for-confirmation"
     findings.append({**entry, "type": "author_draft_only", "severity": "error",
                      "message": "Only the original manuscript gives this value. Cite independent evidence, "
-                                "mark this claim for confirmation or quote the original explicitly."})
+                                "state the uncertainty in this claim or attribute it to the original explicitly."})
     return "unsupported"
 
 
@@ -459,6 +476,34 @@ CLAIM_QUALIFICATION_RE = re.compile(
     r"(?:并|尚)?未(?:明确|说明|报告|记录|验证|提供|使用)|(?:无法|不能)(?:确定|确认|推断)|不能据此|并非", re.I,
 )
 CLAUSE_BOUNDARY_RE = re.compile(r"[,，。；;!?！？]|\.(?=\s|$)")
+SCOPE_ZH_TARGET = r"(?:数据集|领域|长度分布|语言|数据|队列|中心|场景|域)"
+SCOPE_ZH_ALTERNATIVE = r"(?:其他|其它|外部|额外|不同|跨)(?:的)?"
+SCOPE_ZH = (rf"{SCOPE_ZH_ALTERNATIVE}{SCOPE_ZH_TARGET}"
+            rf"(?:(?:、|或|及|与|和)(?:{SCOPE_ZH_ALTERNATIVE})?{SCOPE_ZH_TARGET})*")
+SCOPE_ZH_NEGATION = r"(?:未(?:经|曾|被|进行)?|没有(?:进行)?|从未)"
+SCOPE_ZH_EVALUATION = r"(?:评估|评测|验证|测试|检验)"
+# In target-first prose, require a predicate ending the clause. A noun like 测试集 or 验证结果
+# can report a missing split or record without stating that evaluation did not happen.
+SCOPE_ZH_PREDICATE = rf"{SCOPE_ZH_EVALUATION}(?=\s*(?:\Z|[【\[(（]))"
+SCOPE_EN_TARGET = r"(?:(?:other|additional|external|different)\s+|cross[- ])(?:datasets?|domains?|cohorts?|sites?|languages?)"
+SCOPE_EN_EVALUATION = r"(?:evaluat|validat|test)"
+EVALUATION_SCOPE_RE = re.compile(
+    rf"{SCOPE_ZH}[^()（）]{{0,36}}?{SCOPE_ZH_NEGATION}{SCOPE_ZH_PREDICATE}|"
+    rf"{SCOPE_ZH_NEGATION}(?:在|对){SCOPE_ZH}[^()（）]{{0,20}}?{SCOPE_ZH_PREDICATE}|"
+    rf"{SCOPE_ZH_NEGATION}{SCOPE_ZH_EVALUATION}{SCOPE_ZH}|"
+    rf"\b{SCOPE_EN_TARGET}\b[^()（）]{{0,36}}?\b(?:(?:not|never)(?: been)? {SCOPE_EN_EVALUATION}ed?|untested)\b|"
+    rf"\b(?:did|do|does|was|were|has|have|had) (?:not|never) (?:been )?{SCOPE_EN_EVALUATION}(?:e|ed)?\b"
+    rf"[^()（）]{{0,24}}?\b{SCOPE_EN_TARGET}\b",
+    re.I,
+)
+SCOPE_QUALIFICATION_RE = re.compile(
+    r"是否|尚不明确|不清楚|不确定|并不意味着|不代表|(?:无法|不能)(?:判断|确定|确认|推断)|"
+    r"(?:未|没有)(?:记录|报告|提供|收录|公开|描述|说明)|没有[^，。]{0,8}(?:证据|记录)(?:显示|表明)|"
+    r"\b(?:whether|unclear|unknown|may|might|cannot (?:confirm|tell|infer)|"
+    r"not (?:documented|reported|described|recorded|necessarily)|no evidence)\b",
+    re.I,
+)
+EVALUATION_SCOPE_REVIEW = "Cite a record of the evaluation scope or say what the supplied materials report."
 RESULT_EXPERIMENT_CONTEXT_RE = re.compile(
     r"实验|试验|种子|运行|结果表|汇总表|测试集|验证集|准确率|基线|消融|"
     r"\b(?:experiments?|trials?|seeds?|accuracy|baselines?|ablations?|training|evaluation|"
@@ -584,6 +629,44 @@ def shared_split_finding(line):
             "message": "Cite direct evidence of the shared split or identify the comparison limit."}
 
 
+def evaluation_scope_assertions(sentence):
+    if sentence.rstrip().endswith(("?", "？")):
+        return
+    for clause in CLAUSE_BOUNDARY_RE.split(separate_fact_tags(sentence)):
+        plain = CITE_RE.sub(" ", clause)
+        for match in EVALUATION_SCOPE_RE.finditer(plain):
+            if SCOPE_QUALIFICATION_RE.search(plain[:match.end()]):
+                continue
+            prefix = plain[:match.start()]
+            if AUTHOR_ATTRIBUTION_RE.search(prefix) or DRAFT_COUNT_ATTRIBUTION_RE.search(prefix):
+                continue
+            yield re.sub(r"[\W_]+", "", match[0]).casefold(), clause
+
+
+def evaluation_scope_facts(facts, meta):
+    supported = {}
+    revision = meta.get("markdown_revision")
+    for fact in facts:
+        if fact.get("source_kind") in {"draft", "control"} or (revision and fact.get("file") == revision):
+            continue
+        for sentence in SENT_SPLIT_RE.split(str(fact.get("evidence", ""))):
+            for phrase, _ in evaluation_scope_assertions(sentence):
+                supported.setdefault(phrase, []).append(fact)
+    return supported
+
+
+def unsupported_evaluation_scope(sentence, supported):
+    for phrase, clause in evaluation_scope_assertions(sentence):
+        ids = cited_fact_ids(clause)
+        if not any(
+            fact["id"] in ids
+            or re.search(rf"(?<![\w./\\-]){re.escape(fact['file'])}:{fact['line']}(?![\d-])", clause)
+            for fact in supported.get(phrase, ())
+        ):
+            return True
+    return False
+
+
 def qualitative_lint(draft: str, facts, meta) -> list:
     """Warnings for claim types the numeric audit cannot see (HalluPeer/SciFactCheck error classes).
 
@@ -594,6 +677,7 @@ def qualitative_lint(draft: str, facts, meta) -> list:
     """
     out = []
     count_facts = run_count_facts(facts, meta)
+    scope_facts = evaluation_scope_facts(facts, meta)
     shared_split_facts = {f["id"] for f in facts
                           if f.get("source_kind") != "draft" and asserts_phrase(str(f.get("evidence", "")), SHARED_SPLIT_RE)}
     corpus = " ".join(str(f.get("value", "")) + " " + str(f.get("evidence", "")) for f in facts).lower()
@@ -609,6 +693,9 @@ def qualitative_lint(draft: str, facts, meta) -> list:
                             "message": REPLICATION_REVIEW})
             if not shared_split_facts.intersection(ids) and asserts_phrase(sentence, SHARED_SPLIT_RE):
                 out.append(shared_split_finding(ln_no))
+            if unsupported_evaluation_scope(sentence, scope_facts):
+                out.append({"type": "evaluation_scope_unverified", "severity": "warning", "line": ln_no,
+                            "message": EVALUATION_SCOPE_REVIEW})
             if (OVERCLAIM_RE.search(sentence) or ATTRIB_RE.search(sentence)) and not ids:
                 out.append({"type": "unsupported_claim", "severity": "warning", "line": ln_no,
                             "message": "comparative or causal claim has no cited fact in the sentence"})

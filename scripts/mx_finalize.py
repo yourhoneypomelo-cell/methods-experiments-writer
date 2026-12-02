@@ -747,6 +747,8 @@ def finalize(work: Path, out: Path, partial: bool = False):
     def run_check(label, ok, detail):
         return {"check": label, "status": "pass" if ok else "fail", "detail": detail}
 
+    question_refs = {q.get("ref") for q in questions if q.get("type") == "missing"}
+    unasked = [item for item in missing if item not in question_refs]
     resolved = {f for e in (audit or {}).get("source_map", [])
                 if e.get("status") in ("supported", "rounded", "derived") for f in [e.get("fact")] if f}
     verification = [
@@ -760,8 +762,9 @@ def finalize(work: Path, out: Path, partial: bool = False):
                       for c in conflicts) if conflicts else True,
                   f"{len(conflicts)} conflict(s), each with an author question" if conflicts else "no conflicts"),
         run_check("gaps_have_questions",
-                  len(questions) >= len(missing),
-                  f"{len(missing)} missing item(s), {len(questions)} question(s)"),
+                  not unasked,
+                  "Missing questions for: " + ", ".join(unasked) if unasked
+                  else f"All {len(missing)} applicable material gaps have author questions"),
         run_check("artifacts_present_and_readable",
                   bool(artifacts) and all((out / a["path"]).exists() and (out / a["path"]).stat().st_size > 0
                                           for a in artifacts),

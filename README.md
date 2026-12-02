@@ -11,7 +11,7 @@ Bohrium Playground challenge 写作09｜方法与实验章节写作 (product-are
 | Path | Purpose |
 | --- | --- |
 | `SKILL.md` | entry point for the agent: steps, rules, error handling |
-| `scripts/mx_run.py` | one command: prepare, audit, finalize and validate, with a short summary |
+| `scripts/mx_run.py` | one command: prepare, audit, finalize and validate, with a short summary and a scoped Markdown revision plan |
 | `scripts/mx_check.py` | repair loop: audit + finalize, prints PASS or the few lines to fix |
 | `scripts/mx_prepare.py` | step 1: inventory, fact extraction, conflicts, coverage, questions, tables, evidence pack |
 | `scripts/mx_extract.py`, `scripts/mx_parsers.py` | file classification, synonyms, per-format parsers |
@@ -127,6 +127,6 @@ scanned PDFs need OCR, and the audit checks numbers, not qualitative claims.
 
 ## Maintenance
 
-Version 1.4.11 (`scripts/mx_common.py` `VERSION`). To support a new parameter name, add it to `SYNONYMS` and
+Version 1.4.15 (`scripts/mx_common.py` `VERSION`). To support a new parameter name, add it to `SYNONYMS` and
 `CATEGORY` in `scripts/mx_extract.py`. To add a checklist item, extend `CHECKLIST` in `scripts/mx_prepare.py`.
 License: MIT.

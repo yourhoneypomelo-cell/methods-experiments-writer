@@ -800,6 +800,7 @@ ML_ONLY = {("parameters", "optimizer"), ("parameters", "learning_rate"), ("param
            ("setup", "per_run_variance")}
 ML_SIGNALS = {"learning_rate", "batch_size", "optimizer", "epochs", "test_split", "val_split", "train_split", "folds",
               "dropout"}
+ML_NOT_APPLICABLE = {("setup", "instrument"), ("parameters", "normalization_basis")}
 
 
 def coverage(facts, materials):
@@ -808,7 +809,7 @@ def coverage(facts, materials):
     facts = [f for f in facts if not is_claim(f)]
     ml_case = any(f["name"] in ML_SIGNALS for f in facts)
     wet = any(re.search(r"电极|electrode|扫速|scan.rate|试剂|reagent|水热|hydrothermal|煅烧|calcination|"
-                         r"electrolyte|电解液|iR|液相|synthesis|合成", f["value"] + f["name"]) for f in facts)
+                        r"electrolyte|电解液|液相|synthesis|合成", f["value"] + f["name"]) for f in facts)
     sim = any(f["name"] in ("cutoff_energy", "kpoints", "functional", "ensemble", "force_field", "timestep",
                              "thermostat", "integrator") for f in facts)
     names = {}
@@ -841,7 +842,9 @@ def coverage(facts, materials):
             status = "not_applicable"
         # a wet-lab protocol has no random seed, optimizer or epochs; a simulation has no reagent masses.
         # Name the reason instead of asking the author for something the experiment type cannot have.
-        if not ids and wet and (element, item) in WET_NA:
+        if not ids and wet and not ml_case and (element, item) in WET_NA:
+            status = "not_applicable"
+        if not ids and ml_case and not wet and (element, item) in ML_NOT_APPLICABLE:
             status = "not_applicable"
         if not ids and not sim and (element, item) == ("parameters", "simulation_settings"):
             status = "not_applicable"
@@ -887,16 +890,9 @@ def build_questions(conflicts, cov, facts, lang, draft_issues=()):
         "setup.hardware": ("请给出仪器型号（工作站、炉子、天平、反应釜等）与关键规格。",
                            "Give the instrument make/model (workstation, furnace, balance, autoclave) and its key "
                            "specifications."),
-        "parameters.optimizer": ("请给出关键工艺参数（温度、时间、配比）的选择依据。",
-                                 "Give the basis for the chosen process parameters (temperature, time, ratios)."),
-        "parameters.learning_rate": ("该实验类型没有学习率；若指某一工艺参数的取值依据，请说明。",
-                                     "This experiment has no learning rate; if a process parameter is meant, "
-                                     "name it."),
         "controls.same_budget": ("请确认基线与本方法是否在相同条件下比较（同一批试剂、同一仪器设置、相同重复次数）。",
                                  "Confirm the baseline and the method were compared under the same conditions "
                                  "(same reagent batch, same instrument settings, same number of replicates)."),
-        "parameters.optimizer": ("", ""),
-        "setup.random_seed": ("", ""),
     }
     WET_SIGNALS = {"scan_rate", "ir_compensation", "electrode_area", "electrolyte", "reference_electrode",
                    "potential_window", "instrument", "abts", "substrate", "solution", "reagent", "duration",
@@ -909,21 +905,9 @@ def build_questions(conflicts, cov, facts, lang, draft_issues=()):
     field = any(f["name"] in ("area", "fertilizer_rate") for f in facts)
     if field and not ml:
         wetling = True
-    DROP_IN_DOMAIN = {"data.exclusion", "data.leakage", "data.subset_use", "setup.instrument",
-                      "parameters.normalization_basis", "controls.effect_size"}
-    DROP_IN_WET = {"setup.compute_budget", "parameters.hyperparameter_search", "controls.tuning_budget",
-                   "controls.ablation_list", "setup.per_run_variance", "controls.ablation"}
-    # the reverse list is the wet-lab one: a CIFAR run has no instrument, no excluded patients and no
-    # per-active-mass normalization
-    DROP_IN_ML = {"setup.instrument", "parameters.normalization_basis", "data.leakage" if False else ""}
     if ml:
-        DROP_IN_WET |= {"setup.instrument", "parameters.normalization_basis", "setup.analysis_software"}
         wetling = False
     for item in cov:
-        if item["status"] == "missing" and not wetling and f"{item['element']}.{item['item']}" in DROP_IN_DOMAIN:
-            continue  # a data-leakage or electrochemistry question is noise in an ML paper and vice versa
-        if item["status"] == "missing" and wetling and f"{item['element']}.{item['item']}" in DROP_IN_WET:
-            continue  # GPU-hour and hyper-parameter-search questions are noise in a bench protocol
         if item["status"] == "missing":
             q = item["question_zh"] if lang == "zh" else item["question_en"]
             key = f"{item['element']}.{item['item']}"
@@ -949,7 +933,7 @@ def build_questions(conflicts, cov, facts, lang, draft_issues=()):
         q["id"] = f"Q{i:02d}"
     seen, uniq = set(), []
     for q in qs:
-        key = re.sub(r"[^a-z一-鿿]", "", q["question"].lower())[:80]
+        key = (q["type"], q["ref"], q["question"])
         if key in seen:
             continue
         seen.add(key)

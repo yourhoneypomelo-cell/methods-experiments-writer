@@ -127,24 +127,66 @@ def validate(work: Path, out: Path):
     if not isinstance(artifacts, list):
         problems.append("artifacts must be an array")
         artifacts = []
+    output_root = out.resolve()
+    manuscripts = {}
+    markdown = None
     for a in artifacts:
         if not isinstance(a, dict) or not isinstance(a.get("path"), str) or not a["path"]:
             problems.append("artifact must have a nonempty path")
             continue
-        p = (out / a["path"]).resolve()
-        if out.resolve() not in p.parents:
+        name = a["path"]
+        p = (output_root / name).resolve()
+        if output_root not in p.parents:
             problems.append("artifact path must stay inside the output directory")
-        elif not p.is_file():
-            problems.append(f"artifact {a['path']} missing")
-        elif a.get("sha256") and hashlib.sha256(p.read_bytes()).hexdigest() != a["sha256"]:
-            problems.append(f"artifact {a['path']} changed after finalize; run mx_finalize.py again")
+            continue
+        if not p.is_file():
+            problems.append(f"artifact {name} missing")
+            continue
+        try:
+            data = p.read_bytes()
+        except OSError:
+            problems.append(f"artifact {name} could not be read")
+            continue
+        if not a.get("sha256"):
+            problems.append(f"artifact {name} missing SHA-256")
+        elif hashlib.sha256(data).hexdigest() != a["sha256"]:
+            problems.append(f"artifact {name} changed after finalize; run mx_finalize.py again")
+        if type(a.get("bytes")) is not int or a["bytes"] != len(data):
+            problems.append(f"artifact {name} byte count does not match the file")
+        if a.get("editable") is True and a.get("type") in ("manuscript", "latex_source"):
+            try:
+                manuscripts[name] = data.decode("utf-8")
+            except UnicodeError:
+                problems.append(f"artifact {name} is not a UTF-8 manuscript")
+                continue
+            if a["type"] == "manuscript":
+                markdown = manuscripts[name]
     if isinstance(status, str) and status.startswith("completed"):
         audit = result.get("audit")
         if not isinstance(audit, dict) or audit.get("errors") != 0:
             problems.append("status says completed but the audit has errors")
         manuscript = result.get("main_result")
-        if not isinstance(manuscript, dict) or not manuscript.get("text"):
+        text = manuscript.get("text") if isinstance(manuscript, dict) else None
+        if not isinstance(text, str) or not text.strip():
             problems.append("status says completed but there is no manuscript text")
+        else:
+            name = manuscript.get("manuscript_file")
+            content = manuscripts.get(name) if isinstance(name, str) else None
+            if content is None:
+                problems.append("main_result.manuscript_file does not identify a listed editable manuscript")
+            elif text != content:
+                problems.append("main_result.text differs from the editable manuscript")
+            mapping = result.get("field_mapping")
+            if content is not None and isinstance(mapping, dict):
+                for field, origin in mapping.items():
+                    if origin == "filled from 'manuscript'":
+                        expected = markdown if markdown is not None else content
+                    elif isinstance(origin, str) and origin.startswith("LaTeX source of the revised section ("):
+                        expected = content
+                    else:
+                        continue
+                    if result.get(field) != expected:
+                        problems.append(f"{field} differs from the corresponding editable manuscript")
     return problems
 
 

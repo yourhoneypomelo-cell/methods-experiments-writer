@@ -22,22 +22,24 @@ python $SKILL/scripts/mx_run.py --input /input --work /app/work --out /app/outpu
 
 This prepares and audits the draft, writes the result and checks its structure. Run it early to preserve a
 usable result or an honest partial. For revision tasks, `STATUS: PARTIAL` with the editable source and a
-`next:` instruction means preparation succeeded. For Markdown revision, use its `first:` instruction
-and read only the source lines needed to verify the initial edits. Save the revision and change record,
-then run Step 3 before reviewing the full evidence pack. For other tasks, use the summary and the relevant
-parts of `/app/work/evidence_pack.md`. Inspect implementation only if the command could not create the work files.
+`next:` instruction means preparation succeeded. For Markdown revision, open `work/draft.md` and
+`work/revision_plan.md`. Confirm the source applies to the passage, then save the first verified edits
+and their sources in `work/draft.md` and `work/changes.md`. Run Step 3 before reviewing the full
+evidence pack. When the summary asks you to read the delivered manuscript, check that file against
+the task first. Finish if it meets the request. For a needed change, read the relevant evidence,
+edit the working copy, and run Step 3.
 
 ## Step 2. Write or revise the requested manuscript
 
 - **New section.** Edit `/app/work/draft.md`. Describe the relevant procedure, settings, parameters, data and
-  splits, controls, reproducibility and limitations. Use the task's scope and headings. Make the body read as
-  a manuscript. Keep evidence indexes, repeated author questions and revision records with the delivery.
+  splits, controls, reproducibility and limitations. Use the task's scope and headings. Keep evidence
+  indexes, detailed author questions and revision records with the delivery.
 - **Existing manuscript.** Work on the author's text. Keep supported wording, order, labels and references.
   When asked to preserve wording or structure, first patch the affected sentences within their original
   paragraphs. Add the needed evidence once in prose or in a requested table. Keep earlier unsupported values
   and detailed author questions in the edit record. In the manuscript, say which detail is unknown at the
   affected passage. Attach a confirmation marker to that specific claim. For a named Markdown
-  revision, `draft.md` starts with the original. Step 1 lists same-field evidence and inputs that require
+  revision, `draft.md` starts with the original. The revision plan lists candidate evidence and inputs that require
   recalculation. Check the metric and comparison conditions before computing a difference. Use `unused_facts.md` to fill requested
   gaps in the affected passages. Keep supporting tables and detailed questions in the accompanying records
   when the task asks to preserve the manuscript's structure. For a supplied LaTeX revision, edit
@@ -49,7 +51,7 @@ parts of `/app/work/evidence_pack.md`. Inspect implementation only if the comman
   author's draft documents the earlier claim.
   Verify it against an independent material before using it as an experimental result.
 - **Match the conditions.** Give each result its evidenced run or treatment, split, metric, unit and aggregation.
-  Separate validation and test metrics. If a table omits a split or budget, describe its reported values and
+  Pair each metric with the split its source identifies. If a table omits a split or budget, describe its reported values and
   flag that comparison limit. If the materials give one row per method, report the row and separately
   identify any unknown repetition count and aggregation. Use the same evidence standard in the change
   record. An incomplete or failed run
@@ -87,8 +89,9 @@ Inspect the main artifact against the task once, including the prose, requested 
 rendered preview. For TeX, compare `tex_revision.diff` with the requested edits and check compilation when
 available. For requested editable Office output, include a real PDF or PNG preview when the tools support it.
 Record any unavailable preview or compilation. The check already validates `result.json`. Repeat it only
-after another substantive edit. Finish once the requested files are saved, with their paths and any material
-author decisions. Prioritize delivery within 64 requests, 900 seconds and 16,384 tokens per response.
+after another substantive edit. `completed_with_open_questions` means the recorded uncertainties remain
+for the author. Finish once the requested files are saved, with their paths and any material author decisions.
+Prioritize delivery within 64 requests, 900 seconds and 16,384 tokens per response.
 
 ## Failure modes
 

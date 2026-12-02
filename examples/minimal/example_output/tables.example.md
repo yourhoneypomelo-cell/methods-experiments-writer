@@ -29,7 +29,6 @@
 | weight_decay | 0.01 | - | - | F029 materials/train.py:12 |
 | weight_decay | 0.01 | - | train | F008 materials/config.yaml:10 |
 | hyperparameter_search | 【待作者确认】 |  |  | 缺失 |
-| normalization_basis | 【待作者确认】 |  |  | 缺失 |
 
 ## 六类要素覆盖检查
 
@@ -63,14 +62,14 @@
 | controls.ablation_list | 缺失 【待作者确认】 | - | - |
 | setup.per_run_variance | 缺失 【待作者确认】 | - | - |
 | setup.compute_budget | 缺失 【待作者确认】 | - | NeurIPS 8; Pineau; ACL C1 |
-| setup.instrument | 缺失 【待作者确认】 | - | MIQE 4; ACS electrochemistry |
+| setup.instrument | n/a | - | MIQE 4; ACS electrochemistry |
 | data.exclusion | 缺失 【待作者确认】 | - | Pineau; ARRIVE 3; ACS ML |
 | data.leakage | 缺失 【待作者确认】 | - | REFORMS 6; ACS ML |
 | data.subset_use | 缺失 【待作者确认】 | - | ACS Energy Lett Q3 |
 | controls.effect_size | 缺失 【待作者确认】 | - | Nature statistics; ARRIVE 10b |
 | controls.ablation | 缺失 【待作者确认】 | - | ACS Energy Lett Q4; CONSORT 21d |
 | parameters.hyperparameter_search | 缺失 【待作者确认】 | - | NeurIPS 6; Pineau; REFORMS 5e |
-| parameters.normalization_basis | 缺失 【待作者确认】 | - | ACS electrochemistry; Sun 2021 |
+| parameters.normalization_basis | n/a | - | ACS electrochemistry; Sun 2021 |
 | setup.analysis_software | 缺失 【待作者确认】 | - | Nature data analysis; ACL C4 |
 
 ## 复现清单
@@ -102,7 +101,11 @@
 - **Q08** (medium, missing controls.ablation_list): 请列出消融实验中去掉或替换的组件及对应结果。
 - **Q09** (high, missing setup.per_run_variance): 请确认报告的是单次运行结果还是多次运行的均值与方差。
 - **Q10** (high, missing setup.compute_budget): 请给出单次运行与项目的总算力预算（GPU 小时、单次耗时、总算力或能耗）。
-- **Q11** (medium, missing controls.ablation): 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。
-- **Q12** (high, missing parameters.hyperparameter_search): 请给出超参数搜索空间、搜索次数与最终取值的选择方法。
-- **Q13** (high, missing setup.analysis_software): 请给出统计分析、绘图与评测所用软件及其版本。
-- **Q14** (medium, author-note F067): 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。
+- **Q11** (high, missing data.exclusion): 请说明剔除了哪些数据（样本、重复、被试），剔除标准与数量。
+- **Q12** (high, missing data.leakage): 请说明如何避免数据泄漏（划分间重复样本、同一患者/组成跨划分、预处理是否只在训练集拟合）。
+- **Q13** (high, missing data.subset_use): 请说明使用的是公开数据集的哪个子集或版本，以及为什么。
+- **Q14** (medium, missing controls.effect_size): 请给出效应量与置信区间（不只是均值±标准差）。
+- **Q15** (medium, missing controls.ablation): 请列出消融/敏感性分析：逐一改变哪个因素，结果如何变化。
+- **Q16** (high, missing parameters.hyperparameter_search): 请给出超参数搜索空间、搜索次数与最终取值的选择方法。
+- **Q17** (high, missing setup.analysis_software): 请给出统计分析、绘图与评测所用软件及其版本。
+- **Q18** (medium, author-note F067): 材料中有未决备注（materials/data_notes.md:7）：“- TODO: 数据集版本号忘记记录，需要向作者确认。”，请确认。

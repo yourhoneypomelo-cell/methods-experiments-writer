@@ -50,7 +50,7 @@ def revision_issue_line(issue, facts_by_id, conflicted_fields):
     if (issue["type"] == "draft_mismatch" and first_fact and field == first_fact["name"]
             and parse_number(str(first_fact["value"])) is not None
             and field not in conflicted_fields and len(sources) == 1):
-        return f"  [Same field] {location} — supported value: {sources[0]}."
+        return f"  [Same field] {location} — candidate value (confirm same run): {sources[0]}."
     return f"  [Review scope] {location} — related evidence: {' | '.join(sources[:2])}. Check applicability."
 
 
@@ -127,18 +127,22 @@ def main(argv=None):
     if problems:
         lines.extend(f"contract issue: {problem}" for problem in problems[:5])
     if markdown_pending:
-        lines.append("first: open work/draft.md and check source lines needed for the edit. Patch the existing "
-                     "paragraphs first and write work/draft.md and work/changes.md together. For each edit record "
-                     "the old text, new text, and source file:line [F###]. Mark unsupported details for author confirmation.")
+        lines.append("first: open work/draft.md. Use work/revision_plan.md to inspect the matching source lines, "
+                     "then save the first verified edits to work/draft.md and work/changes.md.")
+        plan = ["# Revision plan", "", "Patch the existing paragraphs first. For each applied edit record the old text, "
+                "new text, and source file:line [F###]. Mark unsupported details for author confirmation.", "",
+                "Check that the candidate evidence belongs to the same run, dataset, or comparison as the draft. "
+                "Preserve quotations and historical comparisons that describe another source.", ""]
         issues = analysis.get("draft_issues", [])
         if issues:
-            lines.append("Priority edits from the source comparison:")
+            plan.append("Priority edits from the source comparison:")
             facts_by_id = {fact["id"]: fact for fact in facts}
             conflicted_fields = {conflict["name"] for conflict in analysis.get("conflicts", [])}
-            lines.extend(revision_issue_line(issue, facts_by_id, conflicted_fields) for issue in issues[:8])
+            plan.extend("- " + revision_issue_line(issue, facts_by_id, conflicted_fields).strip()
+                        for issue in issues[:8])
+        write_text(work / "revision_plan.md", "\n".join(plan) + "\n")
         lines.append("next: run mx_check.py with the same --input, --work and --out. "
-                     "Use work/unused_facts.md or exact source lines only for the gaps identified by that check.")
-        lines.append("The check fills and validates recognized contract fields. Address any field it reports as unresolved.")
+                     "Use work/unused_facts.md or exact source lines for the gaps identified by that check.")
     elif not problems:
         if audit.get("draft_file") == "revised.tex":
             if errors:
@@ -151,8 +155,18 @@ def main(argv=None):
             lines.append("next: fix " + "; ".join(fixes) + " and run mx_check.py")
         elif not (out / "result.json").exists():
             lines.append("next: run mx_finalize.py --work <work> --out <out>")
+        elif (not meta.get("markdown_revision") and status in {"completed", "completed_with_open_questions"}
+              and audit.get("warnings") == 0 and all(item.get("status") == "pass"
+                                                    for item in result.get("verification", []))
+              and (result.get("main_result", {}).get("manuscript_file") or "")
+              and (out / result["main_result"]["manuscript_file"]).is_file()):
+            lines.append(f"next: read {out / result['main_result']['manuscript_file']} against task.md. "
+                         "If it meets the request, finish. If an edit is needed, save it in work/draft.md "
+                         "and run mx_check.py.")
         else:
-            lines.append("next: read the task, revise draft.md where needed, then run mx_check.py")
+            lines.append("next: edit work/draft.md for the requested manuscript, then run mx_check.py. "
+                         "Preserve material unknowns and the recorded author questions. After PASS, inspect "
+                         "the delivered manuscript against the task and finish when it meets the request.")
     summary = "\n".join(lines) + "\n"
     print(summary, end="")
     write_text(work / "summary.txt", summary)

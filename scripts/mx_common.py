@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "1.4.11"
+VERSION = "1.4.15"
 
 CJK_RE = re.compile(r"[一-鿿]")
 
